@@ -8,7 +8,6 @@ import {
   formatRatioPercent,
 } from '../utils/formatters';
 import {
-  HelpCircle,
   AlertCircle,
   Target,
   TrendingUp,
@@ -292,40 +291,6 @@ export const KpiSummary: React.FC<KpiSummaryProps> = ({ metrics }) => {
                             <div className="text-emerald-50/95 font-normal text-3xs">
                               Sebagian kanal belum terverifikasi pada periode ini. Angka hanya menjumlahkan kanal dengan data valid.
                             </div>
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="relative inline-block shrink-0">
-                    <button
-                      type="button"
-                      aria-label={`Informasi untuk ${card.label}`}
-                      onClick={() =>
-                        setActiveTooltip(activeTooltip === card.id ? null : card.id)
-                      }
-                      onMouseEnter={() => setActiveTooltip(card.id)}
-                      onMouseLeave={() => setActiveTooltip(null)}
-                      className="p-0.5 rounded text-slate-400 hover:text-[#133326] hover:bg-[#EAF2E8] focus-visible:ring-2 focus-visible:ring-[#133326] transition-colors"
-                    >
-                      <HelpCircle className="w-3 h-3" aria-hidden="true" />
-                    </button>
-
-                    {activeTooltip === card.id && (
-                      <div
-                        role="tooltip"
-                        className="absolute z-50 top-full right-0 mt-1.5 w-60 p-3 bg-[#133326] text-white text-xs rounded-xl shadow-xl border border-[#2C5E4A] leading-relaxed pointer-events-none"
-                      >
-                        <div className="text-2xs font-bold text-white mb-1">
-                          {card.label}
-                        </div>
-                        <div className="text-emerald-50/95 font-normal text-3xs mb-1.5">
-                          {card.tooltip}
-                        </div>
-                        {card.subtitle && (
-                          <div className="pt-1.5 border-t border-[#1E4A38] text-3xs text-emerald-200/80 font-mono">
-                            {card.subtitle}
                           </div>
                         )}
                       </div>
