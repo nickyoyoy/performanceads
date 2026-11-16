@@ -3,8 +3,6 @@ import { AdsFilters } from '../types/ads';
 import {
   RefreshCw,
   RotateCcw,
-  Calendar,
-  Sparkles,
   LayoutDashboard,
   TrendingUp,
   Activity,
@@ -75,23 +73,13 @@ export const Header: React.FC<HeaderProps> = ({
             />
 
             <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-base sm:text-lg font-extrabold tracking-tight text-[#133326] leading-none">
+              <div className="flex items-center gap-2">
+                <span className="text-base sm:text-lg font-black tracking-tight text-[#133326] leading-none">
                   SCENTPLUS
                 </span>
-                <span className="text-3xs font-bold uppercase tracking-widest text-slate-400 hidden sm:inline">
+                <span className="text-3xs font-bold uppercase tracking-widest text-slate-400 border-l border-slate-300 pl-2 hidden sm:inline">
                   KPI ADS SUITE
                 </span>
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 text-3xs font-extrabold uppercase tracking-wider bg-[#D7F7C4] text-[#133326] rounded-full whitespace-nowrap shrink-0">
-                  <Sparkles className="w-2.5 h-2.5" />
-                  Live Sync
-                </span>
-                {availableDates.length > 1 && (
-                  <span className="hidden md:inline-flex items-center gap-1 px-2.5 py-0.5 text-3xs font-bold bg-[#F6F9F5] text-[#133326] border border-[#E2EBE0] rounded-full whitespace-nowrap shrink-0">
-                    <Calendar className="w-3 h-3 text-emerald-700" />
-                    {availableDates.length} Hari Terkumpul
-                  </span>
-                )}
               </div>
               <p className="text-2xs text-slate-500 mt-0.5 truncate">
                 Dashboard Performa Iklan — Monitoring realisasi, target belanja, & atribusi kanal
@@ -99,30 +87,34 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {/* Right: Single-Line Sync Timestamp + Refresh Action */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 ml-auto">
-            {/* Single-Line Sync Timestamp (Never wraps WIB onto 2nd line) */}
-            <div className="hidden sm:inline-flex items-center gap-1.5 text-2xs bg-[#F6F9F5] px-3 py-1.5 rounded-full border border-[#E2EBE0] text-slate-500 whitespace-nowrap shrink-0">
-              <span className="text-slate-400">Sync:</span>
-              <span className="font-mono text-[#133326] font-bold">
-                {lastFetchedAt ? formatDateWIB(lastFetchedAt.toISOString()) : 'Memuat...'}
+          {/* Right: Minimal Refresh Action & Last Updated Timestamp */}
+          <div className="flex items-center gap-2.5 shrink-0 ml-auto">
+            {lastFetchedAt && (
+              <span className="hidden sm:inline-block text-3xs text-slate-400 font-medium">
+                Diperbarui: <span className="font-mono text-slate-600 font-semibold">{formatDateWIB(lastFetchedAt.toISOString())}</span>
               </span>
-            </div>
+            )}
 
-            {/* Refresh / Sync Button */}
             <button
               type="button"
               onClick={onRefresh}
               disabled={isRefreshing}
-              aria-label="Segarkan data spreadsheet"
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold text-[#133326] bg-[#A7E97F] hover:bg-[#95DF69] rounded-full transition-all active:scale-[0.98] disabled:opacity-60 disabled:cursor-not-allowed shadow-2xs whitespace-nowrap shrink-0"
+              title={
+                lastFetchedAt
+                  ? `Terakhir diperbarui: ${formatDateWIB(lastFetchedAt.toISOString())}. Klik untuk menyinkronkan data.`
+                  : 'Sinkronkan data terbaru'
+              }
+              aria-label="Sinkronkan data terbaru"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-2xs font-bold text-[#133326] bg-white hover:bg-[#EAF2E8] border border-[#E2EBE0] hover:border-[#C8DBC5] rounded-lg transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed shadow-2xs whitespace-nowrap shrink-0"
             >
               <RefreshCw
-                className={`w-3.5 h-3.5 shrink-0 ${
-                  isRefreshing ? 'animate-spin text-[#133326]' : 'text-[#133326]'
+                className={`w-3.5 h-3.5 shrink-0 transition-transform ${
+                  isRefreshing ? 'animate-spin text-[#133326]' : 'text-slate-500'
                 }`}
               />
-              <span>{isRefreshing ? 'Menyinkronkan...' : 'Sinkronkan Data'}</span>
+              <span className="hidden md:inline">
+                {isRefreshing ? 'Menyinkronkan...' : 'Sinkron'}
+              </span>
             </button>
           </div>
         </div>
