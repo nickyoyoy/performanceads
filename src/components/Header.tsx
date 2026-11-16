@@ -8,9 +8,8 @@ import {
   LayoutDashboard,
   TrendingUp,
   Activity,
-  ShieldCheck,
 } from 'lucide-react';
-import { formatDateWIB, formatPercent } from '../utils/formatters';
+import { formatDateWIB } from '../utils/formatters';
 import { DateRangePicker } from './DateRangePicker';
 
 export type MainTab = 'overview' | 'analytics' | 'health';
@@ -28,7 +27,6 @@ interface HeaderProps {
   activeTab: MainTab;
   onTabChange: (tab: MainTab) => void;
   issueSourcesCount: number;
-  dataCoverage: number;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -44,7 +42,6 @@ export const Header: React.FC<HeaderProps> = ({
   activeTab,
   onTabChange,
   issueSourcesCount,
-  dataCoverage,
 }) => {
   const isFilterActive =
     (filters.channel && filters.channel !== 'all') ||
@@ -102,16 +99,8 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {/* Right: Coverage Pill + Single-Line Sync Timestamp + Refresh Action */}
+          {/* Right: Single-Line Sync Timestamp + Refresh Action */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 ml-auto">
-            {/* Data Coverage Badge */}
-            <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-2xs font-bold bg-[#EAF2E8] text-[#133326] border border-[#DCE8DA] whitespace-nowrap shrink-0">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-              <span>
-                Coverage: <strong>{formatPercent(dataCoverage)}</strong>
-              </span>
-            </span>
-
             {/* Single-Line Sync Timestamp (Never wraps WIB onto 2nd line) */}
             <div className="hidden sm:inline-flex items-center gap-1.5 text-2xs bg-[#F6F9F5] px-3 py-1.5 rounded-full border border-[#E2EBE0] text-slate-500 whitespace-nowrap shrink-0">
               <span className="text-slate-400">Sync:</span>

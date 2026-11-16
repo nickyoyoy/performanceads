@@ -169,7 +169,6 @@ export const App: React.FC = () => {
         activeTab={activeTab}
         onTabChange={setActiveTab}
         issueSourcesCount={issueSourcesCount}
-        dataCoverage={kpiMetrics.dataCoverage}
       />
 
       {/* Main Content Area (Spacious Full-Width Container up to 1600px) */}
