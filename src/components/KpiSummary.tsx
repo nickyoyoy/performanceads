@@ -252,7 +252,7 @@ export const KpiSummary: React.FC<KpiSummaryProps> = ({ metrics }) => {
               } ${card.hasWarning ? 'border-amber-200/90' : 'border-[#E2EBE0]'}`}
             >
               <div>
-                <div className="flex items-center justify-between gap-1 mb-1.5">
+                <div className="flex items-center justify-between gap-1.5 mb-1.5">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <div className="w-5 h-5 rounded-md bg-[#EAF2E8] text-[#133326] flex items-center justify-center shrink-0">
                       {card.icon}
@@ -296,15 +296,6 @@ export const KpiSummary: React.FC<KpiSummaryProps> = ({ metrics }) => {
                       </div>
                     )}
                   </div>
-                </div>
-
-                <div className="flex items-baseline justify-between gap-1.5 my-1">
-                  <div
-                    className="text-sm sm:text-base xl:text-[15px] 2xl:text-base font-bold text-[#133326] tracking-tight font-sans tabular-nums select-all truncate"
-                    title={`${card.label}: ${card.value}`}
-                  >
-                    {card.value}
-                  </div>
 
                   {card.achievementText && (
                     <span
@@ -320,6 +311,15 @@ export const KpiSummary: React.FC<KpiSummaryProps> = ({ metrics }) => {
                       {card.achievementText}
                     </span>
                   )}
+                </div>
+
+                <div className="my-1">
+                  <div
+                    className="text-sm sm:text-base xl:text-[15px] 2xl:text-base font-bold text-[#133326] tracking-tight font-sans tabular-nums select-all truncate"
+                    title={`${card.label}: ${card.value}`}
+                  >
+                    {card.value}
+                  </div>
                 </div>
               </div>
 
