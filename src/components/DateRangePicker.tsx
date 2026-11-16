@@ -4,6 +4,7 @@ import {
   Calendar as CalendarIcon,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   Check,
   RotateCcw,
   X,
@@ -35,6 +36,21 @@ const MONTH_NAMES = [
 ];
 
 const DAY_NAMES = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+
+const SHORT_MONTHS = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'Mei',
+  'Jun',
+  'Jul',
+  'Agu',
+  'Sep',
+  'Okt',
+  'Nov',
+  'Des',
+];
 
 export const DateRangePicker: React.FC<DateRangePickerProps> = ({
   startDate,
@@ -93,7 +109,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
     };
   }, [isOpen]);
 
-  // Set of dates that actually have data in the spreadsheet
+  // Set of dates that actually have data in the database
   const availableSet = useMemo(() => new Set(availableDates), [availableDates]);
 
   // Calendar grid calculation for viewYear and viewMonth
@@ -219,16 +235,6 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
       setTempEnd('2026-10-31');
       setViewYear(2026);
       setViewMonth(9);
-    } else if (preset === '2026-11-09') {
-      setTempStart('2026-11-09');
-      setTempEnd('2026-11-09');
-      setViewYear(2026);
-      setViewMonth(10);
-    } else if (preset === '2026-11-10') {
-      setTempStart('2026-11-10');
-      setTempEnd('2026-11-10');
-      setViewYear(2026);
-      setViewMonth(10);
     }
   };
 
@@ -267,76 +273,99 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
       dateStr < effectiveEnd;
 
     let classes =
-      'relative flex items-center justify-center text-xs h-8 w-8 mx-auto rounded-full transition-all cursor-pointer ';
+      'relative flex items-center justify-center text-xs h-8 w-8 mx-auto transition-all cursor-pointer font-medium ';
 
     if (isStart || isEnd) {
       classes +=
-        'bg-[#133326] text-white font-bold shadow-xs hover:bg-[#1E4A38] ';
+        'bg-[#133326] text-white font-bold rounded-lg shadow-xs hover:bg-[#1E4A38] z-10 ';
     } else if (isInRange) {
       classes +=
-        'bg-[#D7F7C4] text-[#133326] font-semibold rounded-none first:rounded-l-full last:rounded-r-full hover:bg-[#A7E97F] ';
+        'bg-[#EAF5E7] text-[#133326] font-semibold hover:bg-[#D7EED2] ';
     } else {
-      classes += 'text-slate-700 hover:bg-[#EAF2E8] ';
+      classes += 'text-slate-700 hover:bg-slate-100 rounded-lg ';
     }
 
     return classes;
   };
 
+  // Professional date range label formatting (e.g. "1 Nov – 16 Nov 2026" or "30 Hari Terakhir")
   const triggerLabel = useMemo(() => {
     if (datePreset === 'custom' && startDate && endDate) {
       if (startDate === endDate) return formatDateWIB(startDate);
-      return `${formatDateWIB(startDate)} - ${formatDateWIB(endDate)}`;
+
+      const [sY, sM, sD] = startDate.split('-');
+      const [eY, eM, eD] = endDate.split('-');
+      const sMonth = SHORT_MONTHS[parseInt(sM, 10) - 1] || sM;
+      const eMonth = SHORT_MONTHS[parseInt(eM, 10) - 1] || eM;
+
+      if (sY === eY && sM === eM) {
+        return `${parseInt(sD, 10)} ${sMonth} – ${parseInt(eD, 10)} ${eMonth} ${eY}`;
+      }
+      if (sY === eY) {
+        return `${parseInt(sD, 10)} ${sMonth} – ${parseInt(eD, 10)} ${eMonth} ${eY}`;
+      }
+      return `${formatDateWIB(startDate)} – ${formatDateWIB(endDate)}`;
     }
-    if (datePreset === 'all') return `Semua Data (${availableDates.length} Hari)`;
+    if (datePreset === 'all') return `Semua (${availableDates.length} Hari)`;
     if (datePreset === '30d') return '30 Hari Terakhir';
     if (datePreset === '7d') return '7 Hari Terakhir';
-    if (datePreset === 'mtd') return 'November 2026 (MTD)';
-    if (datePreset === 'prev_month') return 'Oktober 2026 (Penuh)';
-    if (datePreset === '2026-11-09') return '9 November 2026';
-    if (datePreset === '2026-11-10') return '10 November 2026';
+    if (datePreset === 'mtd') return 'Bulan Ini (November 2026)';
+    if (datePreset === 'prev_month') return 'Bulan Lalu (Oktober 2026)';
     return activeDateRangeText;
   }, [datePreset, startDate, endDate, availableDates, activeDateRangeText]);
 
   return (
     <div className="relative inline-block text-left" ref={containerRef}>
-      {/* Trigger Button */}
+      {/* Professional Input Trigger Button */}
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-label="Pilih rentang tanggal dan periode"
         aria-expanded={isOpen}
-        className={`inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold rounded-full border transition-all ${
-          isOpen || datePreset === 'custom'
-            ? 'bg-[#D7F7C4] text-[#133326] border-[#94E169] ring-2 ring-[#E5F8D8] shadow-2xs'
-            : 'bg-white text-[#133326] border-[#DCE8DA] hover:bg-[#F6F9F5] shadow-2xs'
+        className={`group inline-flex items-center gap-2 px-3 py-1.5 text-xs rounded-lg border transition-all shadow-2xs ${
+          isOpen
+            ? 'bg-white text-[#133326] border-[#133326] ring-2 ring-[#133326]/10'
+            : datePreset === 'custom'
+            ? 'bg-white text-[#133326] border-[#133326]/40 hover:border-[#133326] hover:bg-[#F8FAF7]'
+            : 'bg-white text-slate-700 hover:text-slate-900 border-[#DCE8DA] hover:border-[#B5CEB2] hover:bg-[#F8FAF7]'
         }`}
       >
-        <CalendarIcon className="w-3.5 h-3.5 text-[#133326] flex-shrink-0" />
-        <span className="font-mono text-[#133326] font-semibold truncate max-w-[220px]">
+        <CalendarIcon className="w-3.5 h-3.5 text-slate-500 group-hover:text-[#133326] transition-colors shrink-0" />
+        <span className="font-sans font-semibold tracking-tight text-slate-800 truncate max-w-[220px]">
           {triggerLabel}
         </span>
-        {datePreset === 'custom' && (
-          <span className="px-2 py-0.5 text-3xs font-bold uppercase tracking-wider bg-[#133326] text-white rounded-full">
-            Kustom
-          </span>
-        )}
+        <ChevronDown
+          className={`w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 transition-transform shrink-0 ${
+            isOpen ? 'rotate-180 text-[#133326]' : ''
+          }`}
+        />
       </button>
 
-      {/* Calendar Dropdown Modal / Popup */}
+      {/* Calendar Dropdown Modal / Popover */}
       {isOpen && (
-        <div className="absolute left-0 lg:left-auto lg:right-0 mt-2 z-40 bg-white rounded-2xl shadow-2xl border border-[#DCE8DA] overflow-hidden w-[330px] sm:w-[560px] transition-all">
-          {/* Header Modal */}
-          <div className="px-4 py-3 bg-[#133326] text-white flex items-center justify-between">
+        <div className="absolute left-0 lg:left-auto lg:right-0 mt-2 z-50 bg-white rounded-xl shadow-xl border border-slate-200 overflow-hidden w-[320px] sm:w-[560px] transition-all">
+          {/* Header */}
+          <div className="px-4 py-3 bg-white border-b border-slate-100 flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <CalendarIcon className="w-4 h-4 text-[#A7E97F]" />
-              <span className="text-xs font-bold uppercase tracking-wider">
-                Pilih Periode & Kalender Rentang Tanggal
-              </span>
+              <div className="w-7 h-7 rounded-lg bg-[#EAF2E8] flex items-center justify-center text-[#133326]">
+                <CalendarIcon className="w-4 h-4" />
+              </div>
+              <div>
+                <h4 className="text-xs font-bold text-slate-800 leading-none">
+                  Pilih Rentang Periode
+                </h4>
+                <p className="text-3xs text-slate-400 mt-1 font-medium">
+                  {tempPreset === 'custom' && tempStart
+                    ? `${tempStart} s/d ${tempEnd || tempStart}`
+                    : 'Pilih preset instan atau tentukan tanggal kalender'}
+                </p>
+              </div>
             </div>
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="text-emerald-200 hover:text-white p-1 rounded-lg transition-colors"
+              className="text-slate-400 hover:text-slate-700 hover:bg-slate-100 p-1.5 rounded-lg transition-colors"
+              aria-label="Tutup pemilih rentang tanggal"
             >
               <X className="w-4 h-4" />
             </button>
@@ -344,7 +373,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
 
           <div className="flex flex-col sm:flex-row">
             {/* Left Column: Preset Shortcuts */}
-            <div className="w-full sm:w-48 bg-[#F6F9F5] p-3 border-b sm:border-b-0 sm:border-r border-[#E2EBE0] space-y-1">
+            <div className="w-full sm:w-48 bg-[#F8FAF7] p-3 border-b sm:border-b-0 sm:border-r border-[#E2EBE0] space-y-1">
               <div className="text-3xs font-bold uppercase tracking-wider text-slate-400 px-2 py-1">
                 Preset Cepat
               </div>
@@ -352,15 +381,13 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
               {[
                 { id: '30d' as DatePreset, label: '30 Hari Terakhir' },
                 { id: '7d' as DatePreset, label: '7 Hari Terakhir' },
-                { id: 'mtd' as DatePreset, label: 'November 2026 (MTD)' },
-                { id: 'prev_month' as DatePreset, label: 'Oktober 2026' },
+                { id: 'mtd' as DatePreset, label: 'Bulan Ini (MTD)' },
+                { id: 'prev_month' as DatePreset, label: 'Bulan Lalu (Oktober)' },
                 {
                   id: 'all' as DatePreset,
-                  label: `Semua Data (${availableDates.length} Hari)`,
+                  label: `Semua (${availableDates.length} Hari)`,
                 },
-                { id: '2026-11-09' as DatePreset, label: '9 Nov (Data Awal)' },
-                { id: '2026-11-10' as DatePreset, label: '10 Nov (Hari Ini)' },
-                { id: 'custom' as DatePreset, label: '🗓️ Kustom Tanggal...' },
+                { id: 'custom' as DatePreset, label: 'Kustom Tanggal' },
               ].map((preset) => {
                 const isSelected = tempPreset === preset.id;
                 return (
@@ -368,14 +395,14 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
                     key={preset.id}
                     type="button"
                     onClick={() => handleSelectPreset(preset.id)}
-                    className={`w-full text-left px-3 py-1.5 text-xs rounded-full font-semibold transition-all flex items-center justify-between ${
+                    className={`w-full text-left px-3 py-1.5 text-xs rounded-lg font-medium transition-all flex items-center justify-between ${
                       isSelected
-                        ? 'bg-[#A7E97F] text-[#133326] font-bold shadow-2xs'
-                        : 'text-slate-700 hover:bg-[#EAF2E8]'
+                        ? 'bg-[#133326] text-white font-semibold shadow-xs'
+                        : 'text-slate-700 hover:bg-[#EAF2E8] hover:text-[#133326]'
                     }`}
                   >
                     <span>{preset.label}</span>
-                    {isSelected && <Check className="w-3.5 h-3.5" />}
+                    {isSelected && <Check className="w-3.5 h-3.5 text-[#A7E97F]" />}
                   </button>
                 );
               })}
@@ -394,7 +421,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
                   <ChevronLeft className="w-4 h-4" />
                 </button>
 
-                <div className="text-xs font-extrabold text-[#133326] font-sans">
+                <div className="text-xs font-bold text-[#133326] font-sans">
                   {MONTH_NAMES[viewMonth]} {viewYear}
                 </div>
 
@@ -413,7 +440,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
                 {DAY_NAMES.map((day) => (
                   <div
                     key={day}
-                    className="text-3xs font-bold text-slate-400 py-1"
+                    className="text-3xs font-semibold text-slate-400 py-1"
                   >
                     {day}
                   </div>
@@ -445,7 +472,7 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
                           className={`absolute bottom-0.5 w-1 h-1 rounded-full ${
                             tempStart === cell.dateStr || tempEnd === cell.dateStr
                               ? 'bg-[#A7E97F]'
-                              : 'bg-[#133326]'
+                              : 'bg-emerald-600'
                           }`}
                         />
                       )}
@@ -455,10 +482,10 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
               </div>
 
               {/* Manual Date Input Fields */}
-              <div className="mt-4 pt-3 border-t border-[#ECF2EB] grid grid-cols-2 gap-2 text-xs">
+              <div className="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-xs">
                 <div>
-                  <label className="text-3xs font-semibold text-slate-500 uppercase block mb-0.5">
-                    Tanggal Awal (Dari):
+                  <label className="text-3xs font-semibold text-slate-500 uppercase block mb-1">
+                    Dari:
                   </label>
                   <input
                     type="date"
@@ -467,12 +494,12 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
                       setTempPreset('custom');
                       setTempStart(e.target.value || null);
                     }}
-                    className="w-full bg-[#F6F9F5] border border-[#DCE8DA] rounded-lg px-2 py-1 text-xs font-mono font-medium focus:outline-none focus:ring-2 focus:ring-[#133326]"
+                    className="w-full bg-[#F8FAF7] border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-medium text-slate-700 focus:outline-none focus:border-[#133326] focus:ring-1 focus:ring-[#133326]"
                   />
                 </div>
                 <div>
-                  <label className="text-3xs font-semibold text-slate-500 uppercase block mb-0.5">
-                    Tanggal Akhir (Sampai):
+                  <label className="text-3xs font-semibold text-slate-500 uppercase block mb-1">
+                    Sampai:
                   </label>
                   <input
                     type="date"
@@ -481,19 +508,19 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
                       setTempPreset('custom');
                       setTempEnd(e.target.value || null);
                     }}
-                    className="w-full bg-[#F6F9F5] border border-[#DCE8DA] rounded-lg px-2 py-1 text-xs font-mono font-medium focus:outline-none focus:ring-2 focus:ring-[#133326]"
+                    className="w-full bg-[#F8FAF7] border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs font-mono font-medium text-slate-700 focus:outline-none focus:border-[#133326] focus:ring-1 focus:ring-[#133326]"
                   />
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Footer Controls: Batal & Terapkan */}
-          <div className="px-4 py-3 bg-[#F6F9F5] border-t border-[#E2EBE0] flex items-center justify-between text-xs">
+          {/* Footer Controls: Reset, Batal, & Terapkan */}
+          <div className="px-4 py-3 bg-[#F8FAF7] border-t border-[#E2EBE0] flex items-center justify-between text-xs">
             <button
               type="button"
               onClick={handleReset}
-              className="inline-flex items-center gap-1 text-slate-500 hover:text-[#133326] font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 text-slate-500 hover:text-[#133326] font-medium transition-colors"
             >
               <RotateCcw className="w-3 h-3" />
               <span>Reset (30 Hari)</span>
@@ -503,14 +530,14 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="px-3.5 py-1.5 text-xs font-semibold text-slate-600 hover:text-[#133326] bg-white border border-[#DCE8DA] rounded-full transition-colors"
+                className="px-3.5 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200 rounded-lg transition-colors"
               >
                 Batal
               </button>
               <button
                 type="button"
                 onClick={handleApply}
-                className="px-4 py-1.5 text-xs font-bold text-white bg-[#133326] hover:bg-[#1E4A38] rounded-full shadow-xs transition-colors flex items-center gap-1.5"
+                className="px-4 py-1.5 text-xs font-semibold text-white bg-[#133326] hover:bg-[#1E4A38] rounded-lg shadow-xs transition-colors flex items-center gap-1.5"
               >
                 <Check className="w-3.5 h-3.5 text-[#A7E97F]" />
                 <span>Terapkan Rentang</span>

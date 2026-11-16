@@ -178,8 +178,10 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Right: Streamlined Filter Bar (Periode, Kanal, Status, Reset Filter) */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 lg:justify-end">
             {/* Interactive Calendar Date Range Picker */}
-            <div className="flex items-center gap-1.5 text-xs text-slate-600 shrink-0">
-              <label className="font-bold text-[#133326] whitespace-nowrap">Periode:</label>
+            <div className="flex items-center gap-1.5 text-xs shrink-0">
+              <label className="text-2xs font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">
+                Periode:
+              </label>
               <DateRangePicker
                 startDate={filters.startDate}
                 endDate={filters.endDate}
@@ -198,15 +200,18 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
 
             {/* Kanal filter */}
-            <div className="flex items-center gap-1.5 text-xs text-slate-600 shrink-0">
-              <label htmlFor="filter-channel" className="font-bold text-[#133326] whitespace-nowrap">
+            <div className="flex items-center gap-1.5 text-xs shrink-0">
+              <label
+                htmlFor="filter-channel"
+                className="text-2xs font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap"
+              >
                 Kanal:
               </label>
               <select
                 id="filter-channel"
                 value={filters.channel || 'all'}
                 onChange={handleChannelChange}
-                className="bg-[#F6F9F5] border border-[#DCE8DA] text-[#133326] font-semibold text-xs rounded-full px-3 py-1.5 focus:ring-2 focus:ring-[#133326] focus:border-[#133326]"
+                className="bg-white hover:bg-[#F8FAF7] border border-[#DCE8DA] hover:border-[#B5CEB2] text-[#133326] font-semibold text-xs rounded-lg px-3 py-1.5 shadow-2xs focus:ring-2 focus:ring-[#133326]/10 focus:border-[#133326] cursor-pointer transition-colors"
               >
                 <option value="all">Semua Kanal</option>
                 {availableChannels.map((ch) => (
@@ -218,15 +223,18 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
 
             {/* Status data filter */}
-            <div className="flex items-center gap-1.5 text-xs text-slate-600 shrink-0">
-              <label htmlFor="filter-status" className="font-bold text-[#133326] whitespace-nowrap">
+            <div className="flex items-center gap-1.5 text-xs shrink-0">
+              <label
+                htmlFor="filter-status"
+                className="text-2xs font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap"
+              >
                 Status:
               </label>
               <select
                 id="filter-status"
                 value={filters.status || 'all'}
                 onChange={handleStatusChange}
-                className="bg-[#F6F9F5] border border-[#DCE8DA] text-[#133326] font-semibold text-xs rounded-full px-3 py-1.5 focus:ring-2 focus:ring-[#133326] focus:border-[#133326]"
+                className="bg-white hover:bg-[#F8FAF7] border border-[#DCE8DA] hover:border-[#B5CEB2] text-[#133326] font-semibold text-xs rounded-lg px-3 py-1.5 shadow-2xs focus:ring-2 focus:ring-[#133326]/10 focus:border-[#133326] cursor-pointer transition-colors"
               >
                 <option value="all">Semua Status</option>
                 <option value="verified">Terverifikasi (Verified)</option>
@@ -241,7 +249,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={onResetFilters}
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 rounded-full transition-colors whitespace-nowrap shrink-0"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-700 hover:text-rose-800 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 rounded-lg transition-colors whitespace-nowrap shrink-0 shadow-2xs"
               >
                 <RotateCcw className="w-3 h-3 shrink-0" />
                 <span>Reset Filter</span>

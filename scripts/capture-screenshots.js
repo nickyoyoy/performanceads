@@ -133,6 +133,19 @@ async function run() {
     await pickerBtn.click();
     await page.waitForTimeout(600);
     await saveScreenshot(page, 'calendar-picker-popup.png');
+
+    // Click day 1 and day 16 on calendar to test custom range
+    const day1 = page.locator('.grid-cols-7 > div:has-text("1")').filter({ hasText: /^1$/ }).first();
+    const day16 = page.locator('.grid-cols-7 > div:has-text("16")').filter({ hasText: /^16$/ }).first();
+    await day1.click();
+    await page.waitForTimeout(200);
+    await day16.click();
+    await page.waitForTimeout(200);
+    const applyBtn = page.locator('button:has-text("Terapkan Rentang")');
+    await applyBtn.click();
+    await page.waitForTimeout(500);
+    await saveScreenshot(page, 'periode-custom-applied.png', { fullPage: false });
+
     await context.close();
   }
 
