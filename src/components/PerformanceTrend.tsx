@@ -414,15 +414,15 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
 
           {/* Row 2: Single-Line Segmented View Mode Tabs + Legend */}
           <div className="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-3 mb-4 pb-3.5 border-b border-[#ECF2EB]">
-            {/* View Mode Selector Tabs — Never wraps into an awkward multi-line oval */}
-            <div className="inline-flex items-center rounded-xl border border-[#E2EBE0] p-1 bg-[#F6F9F5] gap-1 overflow-x-auto max-w-full self-start">
+            {/* View Mode Selector Tabs — Clean Segmented Control */}
+            <div className="inline-flex items-center rounded-lg border border-[#DCE8DA] p-1 bg-[#EEF3ED] gap-1 overflow-x-auto max-w-full self-start">
               <button
                 type="button"
                 onClick={() => setChartView('combined')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 ${
                   chartView === 'combined'
-                    ? 'bg-[#133326] text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-[#133326]'
+                    ? 'bg-white text-[#133326] shadow-2xs border border-[#DCE8DA]'
+                    : 'text-slate-600 hover:text-[#133326] border border-transparent'
                 }`}
               >
                 <Layers className="w-3.5 h-3.5" />
@@ -431,10 +431,10 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
               <button
                 type="button"
                 onClick={() => setChartView('revenue')}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 ${
                   chartView === 'revenue'
-                    ? 'bg-[#133326] text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-[#133326]'
+                    ? 'bg-white text-[#133326] shadow-2xs border border-[#DCE8DA]'
+                    : 'text-slate-600 hover:text-[#133326] border border-transparent'
                 }`}
               >
                 GMV Ads
@@ -442,10 +442,10 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
               <button
                 type="button"
                 onClick={() => setChartView('spend')}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 ${
                   chartView === 'spend'
-                    ? 'bg-[#133326] text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-[#133326]'
+                    ? 'bg-white text-[#133326] shadow-2xs border border-[#DCE8DA]'
+                    : 'text-slate-600 hover:text-[#133326] border border-transparent'
                 }`}
               >
                 Spend
@@ -453,10 +453,10 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
               <button
                 type="button"
                 onClick={() => setChartView('roas')}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 ${
                   chartView === 'roas'
-                    ? 'bg-[#133326] text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-[#133326]'
+                    ? 'bg-white text-[#133326] shadow-2xs border border-[#DCE8DA]'
+                    : 'text-slate-600 hover:text-[#133326] border border-transparent'
                 }`}
               >
                 ROAS
@@ -464,10 +464,10 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
               <button
                 type="button"
                 onClick={() => setChartView('orders')}
-                className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all whitespace-nowrap shrink-0 ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 ${
                   chartView === 'orders'
-                    ? 'bg-[#133326] text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-[#133326]'
+                    ? 'bg-white text-[#133326] shadow-2xs border border-[#DCE8DA]'
+                    : 'text-slate-600 hover:text-[#133326] border border-transparent'
                 }`}
               >
                 Order

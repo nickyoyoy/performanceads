@@ -244,14 +244,14 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
         </div>
 
         {/* View Switcher: Summary vs Daily Breakdown */}
-        <div className="inline-flex rounded-full border border-[#E2EBE0] p-1 bg-[#F6F9F5] self-start sm:self-center">
+        <div className="inline-flex rounded-lg border border-[#DCE8DA] p-1 bg-[#EEF3ED] self-start sm:self-center">
           <button
             type="button"
             onClick={() => setViewMode('summary')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-full transition-all ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 ${
               viewMode === 'summary'
-                ? 'bg-[#133326] text-white shadow-2xs'
-                : 'text-slate-600 hover:text-[#133326]'
+                ? 'bg-white text-[#133326] shadow-2xs border border-[#DCE8DA]'
+                : 'text-slate-600 hover:text-[#133326] border border-transparent'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -260,10 +260,10 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
           <button
             type="button"
             onClick={() => setViewMode('daily')}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-bold rounded-full transition-all ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 ${
               viewMode === 'daily'
-                ? 'bg-[#133326] text-white shadow-2xs'
-                : 'text-slate-600 hover:text-[#133326]'
+                ? 'bg-white text-[#133326] shadow-2xs border border-[#DCE8DA]'
+                : 'text-slate-600 hover:text-[#133326] border border-transparent'
             }`}
           >
             <TableIcon className="w-3.5 h-3.5" />

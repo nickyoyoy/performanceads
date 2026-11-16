@@ -185,14 +185,14 @@ export const ChannelShareDonut: React.FC<ChannelShareDonutProps> = ({
           </span>
         </div>
 
-        {/* COINEST-style Dual Metric Tabs */}
+        {/* Clean Dual Metric Tabs */}
         <div className="grid grid-cols-2 border-b border-[#E2EBE0] mb-3.5">
           <button
             type="button"
             onClick={() => setMode('revenue')}
-            className={`pb-2 text-2xs font-semibold transition-all text-center border-b-2 ${
+            className={`pb-2 text-2xs font-semibold transition-colors duration-150 text-center border-b-2 -mb-[1px] ${
               mode === 'revenue'
-                ? 'border-[#133326] text-[#133326] font-bold'
+                ? 'border-[#133326] text-[#133326]'
                 : 'border-transparent text-slate-400 hover:text-slate-600'
             }`}
           >
@@ -201,9 +201,9 @@ export const ChannelShareDonut: React.FC<ChannelShareDonutProps> = ({
           <button
             type="button"
             onClick={() => setMode('spend')}
-            className={`pb-2 text-2xs font-semibold transition-all text-center border-b-2 ${
+            className={`pb-2 text-2xs font-semibold transition-colors duration-150 text-center border-b-2 -mb-[1px] ${
               mode === 'spend'
-                ? 'border-[#133326] text-[#133326] font-bold'
+                ? 'border-[#133326] text-[#133326]'
                 : 'border-transparent text-slate-400 hover:text-slate-600'
             }`}
           >

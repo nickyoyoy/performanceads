@@ -63,7 +63,7 @@ export const Header: React.FC<HeaderProps> = ({
         {/* ROW 1: Branding Identity (Left) & Live Sync / Status Bar (Right)  */}
         {/* ================================================================= */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#ECF2EB]">
-          {/* Left: Brand Identity + Live Sync & Days Collected Badges */}
+          {/* Left: Brand Identity */}
           <div className="flex items-center gap-3 min-w-0">
             {/* ScentPlus Official Clover Emblem */}
             <img
@@ -123,51 +123,63 @@ export const Header: React.FC<HeaderProps> = ({
         {/* ROW 2: Primary Navigation Tabs (Left) & Filter Controls (Right)   */}
         {/* ================================================================= */}
         <div className="pt-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          {/* Left: 3 Primary Navigation Tabs — Full unclipped room */}
+          {/* Left: 3 Primary Navigation Tabs — Clean Executive Segmented Control */}
           <nav
             aria-label="Navigasi Bagian Dashboard"
             className="flex items-center overflow-x-auto sm:overflow-visible no-scrollbar shrink-0"
           >
-            <div className="inline-flex items-center gap-1 bg-[#ECF2EB] p-1 rounded-full border border-[#DCE8DA]">
+            <div className="inline-flex items-center gap-1 bg-[#EEF3ED] p-1 rounded-lg border border-[#DCE8DA]">
               <button
                 type="button"
                 onClick={() => onTabChange('overview')}
-                className={`inline-flex items-center gap-2 px-3.5 py-1.5 text-xs rounded-full transition-all whitespace-nowrap shrink-0 ${
+                className={`group inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 ${
                   activeTab === 'overview'
-                    ? 'bg-[#133326] text-[#A7E97F] font-extrabold shadow-sm'
-                    : 'text-[#133326]/75 font-semibold hover:text-[#133326] hover:bg-white/60'
+                    ? 'bg-white text-[#133326] shadow-2xs border border-[#DCE8DA]'
+                    : 'text-slate-600 hover:text-[#133326] hover:bg-white/60 border border-transparent'
                 }`}
               >
-                <LayoutDashboard className="w-3.5 h-3.5 shrink-0" />
+                <LayoutDashboard
+                  className={`w-3.5 h-3.5 shrink-0 transition-colors ${
+                    activeTab === 'overview' ? 'text-[#133326]' : 'text-slate-400 group-hover:text-slate-600'
+                  }`}
+                />
                 <span>Ringkasan Eksekutif</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onTabChange('analytics')}
-                className={`inline-flex items-center gap-2 px-3.5 py-1.5 text-xs rounded-full transition-all whitespace-nowrap shrink-0 ${
+                className={`group inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 ${
                   activeTab === 'analytics'
-                    ? 'bg-[#133326] text-[#A7E97F] font-extrabold shadow-sm'
-                    : 'text-[#133326]/75 font-semibold hover:text-[#133326] hover:bg-white/60'
+                    ? 'bg-white text-[#133326] shadow-2xs border border-[#DCE8DA]'
+                    : 'text-slate-600 hover:text-[#133326] hover:bg-white/60 border border-transparent'
                 }`}
               >
-                <TrendingUp className="w-3.5 h-3.5 shrink-0" />
+                <TrendingUp
+                  className={`w-3.5 h-3.5 shrink-0 transition-colors ${
+                    activeTab === 'analytics' ? 'text-[#133326]' : 'text-slate-400 group-hover:text-slate-600'
+                  }`}
+                />
                 <span>Tren & Rincian Kanal</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onTabChange('health')}
-                className={`inline-flex items-center gap-2 px-3.5 py-1.5 text-xs rounded-full transition-all whitespace-nowrap shrink-0 ${
+                className={`group inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 ${
                   activeTab === 'health'
-                    ? 'bg-[#133326] text-[#A7E97F] font-extrabold shadow-sm'
-                    : 'text-[#133326]/75 font-semibold hover:text-[#133326] hover:bg-white/60'
+                    ? 'bg-white text-[#133326] shadow-2xs border border-[#DCE8DA]'
+                    : 'text-slate-600 hover:text-[#133326] hover:bg-white/60 border border-transparent'
                 }`}
               >
-                <Activity className="w-3.5 h-3.5 shrink-0" />
+                <Activity
+                  className={`w-3.5 h-3.5 shrink-0 transition-colors ${
+                    activeTab === 'health' ? 'text-[#133326]' : 'text-slate-400 group-hover:text-slate-600'
+                  }`}
+                />
                 <span>Data Health & Integrasi</span>
                 {issueSourcesCount > 0 && (
-                  <span className="inline-flex items-center px-1.5 py-0.5 text-3xs font-extrabold rounded-full bg-rose-500 text-white leading-none">
+                  <span className="inline-flex items-center px-1.5 py-0.5 text-3xs font-bold rounded-full bg-rose-50 text-rose-700 border border-rose-200 leading-none">
                     {issueSourcesCount}
                   </span>
                 )}
