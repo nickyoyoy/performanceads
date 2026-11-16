@@ -20,7 +20,6 @@ export const DataHealthSection: React.FC<DataHealthSectionProps> = ({
   records,
   onSelectRecord,
 }) => {
-  // Aggregate operational health summary
   const totalSources = records.length;
   const verifiedSources = records.filter((r) => r.status === 'verified').length;
   const issueSources = records.filter(
@@ -31,7 +30,6 @@ export const DataHealthSection: React.FC<DataHealthSectionProps> = ({
   ).length;
   const coveragePercent = totalSources > 0 ? verifiedSources / totalSources : 0;
 
-  // Find latest successful pull
   const verifiedRecords = records.filter(
     (r) => r.status === 'verified' && r.pulledAt
   );
@@ -47,70 +45,68 @@ export const DataHealthSection: React.FC<DataHealthSectionProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
         <div>
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#EAF2E8] text-[#133326] flex items-center justify-center">
-              <Activity className="w-4 h-4" />
+            <div className="w-8 h-8 rounded-lg bg-[#EAF2E8] text-[#133326] flex items-center justify-center">
+              <Activity className="w-4 h-4" aria-hidden="true" />
             </div>
             <h2 className="text-base sm:text-lg font-bold text-[#133326] tracking-tight">
               Data Health & Status Integrasi Operasional
             </h2>
           </div>
           <p className="text-xs text-slate-500 mt-1">
-            Diagnostik ketersediaan data, kegagalan otentikasi API, dan eskalasi PIC penanggung jawab penarikan.
+            Diagnostik ketersediaan data, kegagalan otentikasi API, dan eskalasi PIC penanggung jawab penarikan
           </p>
         </div>
 
-        <div className="flex items-center gap-2 text-xs bg-[#F6F9F5] border border-[#E2EBE0] px-3.5 py-2 rounded-full text-slate-600 self-start sm:self-auto">
-          <Clock className="w-3.5 h-3.5 text-[#133326]" />
-          <span>Last Successful Pull: </span>
-          <strong className="text-[#133326] font-mono">
+        <div className="flex items-center gap-2 text-xs bg-[#F8FAF7] border border-[#E2EBE0] px-3 py-1.5 rounded-lg text-slate-600 self-start sm:self-auto">
+          <Clock className="w-3.5 h-3.5 text-[#133326]" aria-hidden="true" />
+          <span>Penarikan Terakhir: </span>
+          <strong className="text-[#133326] font-mono tabular-nums">
             {formatDateWIB(lastSuccessfulPull)}
           </strong>
         </div>
       </div>
 
-      {/* Health Metrics Bar */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 mb-5">
-        <div className="bg-[#F6F9F5] border border-[#E2EBE0] rounded-2xl p-4">
-          <div className="text-2xs font-bold uppercase text-slate-500">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 mb-5">
+        <div className="bg-[#F8FAF7] border border-[#E2EBE0] rounded-xl p-4">
+          <div className="text-xs font-semibold text-slate-600">
             Total Sumber Diharapkan
           </div>
-          <div className="text-2xl font-extrabold text-[#133326] mt-1 font-mono">
+          <div className="text-2xl font-bold text-[#133326] mt-1 font-mono tabular-nums">
             {totalSources}
           </div>
         </div>
 
-        <div className="bg-[#E5F8D8]/60 border border-[#B9EB9B] rounded-2xl p-4">
-          <div className="text-2xs font-bold uppercase text-[#133326] flex items-center gap-1">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            Terverifikasi (Aktif)
+        <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4">
+          <div className="text-xs font-semibold text-emerald-900 flex items-center gap-1.5">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
+            <span>Terverifikasi (Aktif)</span>
           </div>
-          <div className="text-2xl font-extrabold text-[#133326] mt-1 font-mono">
+          <div className="text-2xl font-bold text-[#133326] mt-1 font-mono tabular-nums">
             {verifiedSources}
           </div>
         </div>
 
-        <div className="bg-amber-50/70 border border-amber-200 rounded-2xl p-4">
-          <div className="text-2xs font-bold uppercase text-amber-800 flex items-center gap-1">
-            <AlertTriangle className="w-3.5 h-3.5" />
-            Perlu Penanganan
+        <div className="bg-amber-50/70 border border-amber-200 rounded-xl p-4">
+          <div className="text-xs font-semibold text-amber-900 flex items-center gap-1.5">
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-700" aria-hidden="true" />
+            <span>Perlu Penanganan</span>
           </div>
-          <div className="text-2xl font-extrabold text-amber-700 mt-1 font-mono">
+          <div className="text-2xl font-bold text-amber-800 mt-1 font-mono tabular-nums">
             {issueSources}
           </div>
         </div>
 
-        <div className="bg-[#EAF2E8] border border-[#DCE8DA] rounded-2xl p-4">
-          <div className="text-2xs font-bold uppercase text-[#133326]">
+        <div className="bg-[#F4F8F3] border border-[#DCE8DA] rounded-xl p-4">
+          <div className="text-xs font-semibold text-[#133326]">
             Data Coverage
           </div>
-          <div className="text-2xl font-extrabold text-[#133326] mt-1 font-mono">
+          <div className="text-2xl font-bold text-[#133326] mt-1 font-mono tabular-nums">
             {formatPercent(coveragePercent)}
           </div>
         </div>
       </div>
 
-      {/* Per-source list */}
-      <div className="divide-y divide-[#ECF2EB] border border-[#E2EBE0] rounded-2xl overflow-hidden">
+      <div className="divide-y divide-[#ECF2EB] border border-[#E2EBE0] rounded-xl overflow-hidden">
         {records.map((record) => {
           const statusMeta =
             STATUS_CONFIG[record.status] || STATUS_CONFIG.unknown;
@@ -131,18 +127,18 @@ export const DataHealthSection: React.FC<DataHealthSectionProps> = ({
           return (
             <div
               key={record.id}
-              className="p-4 hover:bg-[#F6F9F5] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white"
+              className="p-4 hover:bg-[#F8FAF7] transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white"
             >
               <div className="flex-1 min-w-0">
                 <div className="flex flex-wrap items-center gap-2 mb-1">
                   <span className="font-bold text-sm text-[#133326]">
-                    {record.channel} — {record.adType}
+                    {record.channel} &bull; {record.adType}
                   </span>
-                  <span className="text-2xs font-mono text-slate-400">
+                  <span className="text-2xs font-mono text-slate-500 tabular-nums">
                     ({record.reportDate})
                   </span>
                   <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold border ${statusMeta.badgeBg} ${statusMeta.badgeText} ${statusMeta.badgeBorder}`}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-semibold border ${statusMeta.badgeBg} ${statusMeta.badgeText} ${statusMeta.badgeBorder}`}
                   >
                     <span
                       className={`w-1.5 h-1.5 rounded-full ${statusMeta.dotColor}`}
@@ -151,26 +147,26 @@ export const DataHealthSection: React.FC<DataHealthSectionProps> = ({
                   </span>
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-xs text-slate-500">
-                  <div className="flex items-center gap-1 font-mono">
-                    <Clock className="w-3.5 h-3.5 text-slate-400" />
-                    <span>Last Pull: {formatDateWIB(record.pulledAt)}</span>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 text-xs text-slate-600">
+                  <div className="flex items-center gap-1 font-mono tabular-nums">
+                    <Clock className="w-3.5 h-3.5 text-slate-400" aria-hidden="true" />
+                    <span>Penarikan: {formatDateWIB(record.pulledAt)}</span>
                   </div>
 
                   <div className="flex items-center gap-1 truncate max-w-sm">
-                    <User className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
-                    <span className="truncate">PIC: {record.pic || '—'}</span>
+                    <User className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" aria-hidden="true" />
+                    <span className="truncate">PIC: {record.pic || '-'}</span>
                   </div>
                 </div>
 
                 <div className="mt-2 text-xs">
-                  <span className="font-bold text-[#133326]">
+                  <span className="font-semibold text-[#133326]">
                     Status Operasional:{' '}
                   </span>
                   <span
                     className={
                       isHealthy
-                        ? 'text-emerald-700 font-semibold'
+                        ? 'text-emerald-700 font-medium'
                         : 'text-amber-800'
                     }
                   >
@@ -182,10 +178,10 @@ export const DataHealthSection: React.FC<DataHealthSectionProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectRecord(record)}
-                className="self-start sm:self-center inline-flex items-center gap-1 px-3.5 py-1.5 text-xs font-bold text-[#133326] bg-[#EAF2E8] hover:bg-[#A7E97F] rounded-full transition-colors shrink-0"
+                className="self-start sm:self-center inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-[#133326] bg-white hover:bg-[#EAF2E8] border border-[#DCE8DA] hover:border-[#B5CEB2] rounded-lg shadow-2xs transition-colors shrink-0"
               >
                 <span>Periksa Log</span>
-                <ChevronRight className="w-3.5 h-3.5" />
+                <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
             </div>
           );

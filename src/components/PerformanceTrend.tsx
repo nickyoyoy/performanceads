@@ -11,7 +11,7 @@ import {
   Calendar,
   Layers,
   Award,
-  Zap,
+  BarChart2,
 } from 'lucide-react';
 
 interface PerformanceTrendProps {
@@ -127,11 +127,10 @@ export const TrendHighlightsStrip: React.FC<{ records: AdsDailyRecord[] }> = ({
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
-      {/* Best ROAS Day */}
       <div className="bg-white border border-[#E2EBE0] rounded-xl p-3 sm:p-3.5 shadow-card overflow-hidden min-w-0">
-        <div className="flex items-center gap-2 text-3xs font-bold uppercase tracking-wider text-[#133326]">
-          <span className="w-6 h-6 rounded-lg bg-[#D7F7C4] text-[#133326] flex items-center justify-center shrink-0">
-            <Award className="w-3 h-3" />
+        <div className="flex items-center gap-2 text-2xs font-semibold text-slate-600">
+          <span className="w-6 h-6 rounded-lg bg-[#EAF2E8] text-[#133326] flex items-center justify-center shrink-0">
+            <Award className="w-3.5 h-3.5" aria-hidden="true" />
           </span>
           <span className="truncate">ROAS Tertinggi</span>
         </div>
@@ -139,21 +138,20 @@ export const TrendHighlightsStrip: React.FC<{ records: AdsDailyRecord[] }> = ({
           <span className="text-lg sm:text-xl font-bold font-mono text-[#133326] tabular-nums">
             {formatRoas(highlights.peakRoasDay.roas)}
           </span>
-          <span className="text-3xs text-slate-400 font-mono truncate">
+          <span className="text-3xs text-slate-500 font-mono truncate">
             ({formatDateWIB(highlights.peakRoasDay.date)})
           </span>
         </div>
-        <div className="text-3xs text-slate-500 mt-0.5 truncate">
+        <div className="text-3xs text-slate-500 mt-0.5 truncate tabular-nums">
           GMV {formatCurrencyIDR(highlights.peakRoasDay.revenue)} &bull; Spend{' '}
           {formatCurrencyIDR(highlights.peakRoasDay.spend)}
         </div>
       </div>
 
-      {/* Peak GMV Day */}
       <div className="bg-white border border-[#E2EBE0] rounded-xl p-3 sm:p-3.5 shadow-card overflow-hidden min-w-0">
-        <div className="flex items-center gap-2 text-3xs font-bold uppercase tracking-wider text-[#133326]">
+        <div className="flex items-center gap-2 text-2xs font-semibold text-slate-600">
           <span className="w-6 h-6 rounded-lg bg-[#EAF2E8] text-[#133326] flex items-center justify-center shrink-0">
-            <Zap className="w-3 h-3" />
+            <BarChart2 className="w-3.5 h-3.5" aria-hidden="true" />
           </span>
           <span className="truncate">Peak GMV Ads</span>
         </div>
@@ -162,41 +160,39 @@ export const TrendHighlightsStrip: React.FC<{ records: AdsDailyRecord[] }> = ({
             {formatCurrencyIDR(highlights.peakGmvDay.revenue)}
           </span>
         </div>
-        <div className="text-3xs text-slate-500 mt-0.5 truncate">
+        <div className="text-3xs text-slate-500 mt-0.5 truncate tabular-nums">
           {formatDateWIB(highlights.peakGmvDay.date)} &bull;{' '}
           {formatNumber(highlights.peakGmvDay.orders)} order
         </div>
       </div>
 
-      {/* Average Daily Spend */}
       <div className="bg-white border border-[#E2EBE0] rounded-xl p-3 sm:p-3.5 shadow-card overflow-hidden min-w-0">
-        <div className="flex items-center gap-2 text-3xs font-bold uppercase tracking-wider text-slate-500">
+        <div className="flex items-center gap-2 text-2xs font-semibold text-slate-600">
           <span className="w-6 h-6 rounded-lg bg-[#EAF2E8] text-[#133326] flex items-center justify-center shrink-0">
-            <Calendar className="w-3 h-3" />
+            <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
           </span>
           <span className="truncate">Rata-rata Spend / Hari</span>
         </div>
         <div className="text-lg sm:text-xl font-bold font-mono text-[#133326] mt-1.5 tabular-nums">
           {formatCurrencyIDR(highlights.avgSpend)}
         </div>
-        <div className="text-3xs text-slate-500 mt-0.5 truncate">
+        <div className="text-3xs text-slate-500 mt-0.5 truncate tabular-nums">
           Total {formatCurrencyIDR(highlights.totalSpend)} ({highlights.validDays}{' '}
           hari aktif)
         </div>
       </div>
 
-      {/* Average Daily GMV */}
       <div className="bg-white border border-[#E2EBE0] rounded-xl p-3 sm:p-3.5 shadow-card overflow-hidden min-w-0">
-        <div className="flex items-center gap-2 text-3xs font-bold uppercase tracking-wider text-slate-500">
+        <div className="flex items-center gap-2 text-2xs font-semibold text-slate-600">
           <span className="w-6 h-6 rounded-lg bg-[#EAF2E8] text-[#133326] flex items-center justify-center shrink-0">
-            <TrendingUp className="w-3 h-3" />
+            <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
           </span>
           <span className="truncate">Rata-rata GMV / Hari</span>
         </div>
         <div className="text-lg sm:text-xl font-bold font-mono text-[#133326] mt-1.5 tabular-nums">
           {formatCurrencyIDR(highlights.avgRevenue)}
         </div>
-        <div className="text-3xs text-slate-500 mt-0.5 truncate">
+        <div className="text-3xs text-slate-500 mt-0.5 truncate tabular-nums">
           Blended ROAS:{' '}
           <strong className="text-emerald-700">
             {formatRoas(highlights.blendedRoas)}
@@ -215,7 +211,6 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Group records by reportDate
   const dailyData: DailyAggregatedData[] = useMemo(() => {
     const map = new Map<
       string,
@@ -299,14 +294,12 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
   const distinctDatesCount = dailyData.length;
   const highlights = useTrendHighlights(records);
 
-  // Chart coordinate mapping (generous vertical height so bars & tooltips breathe)
   const chartWidth = 980;
   const chartHeight = 360;
   const padding = { top: 24, right: 24, bottom: 34, left: 86 };
   const innerWidth = chartWidth - padding.left - padding.right;
   const innerHeight = chartHeight - padding.top - padding.bottom;
 
-  // Determine Max Y Scale
   const maxValues = useMemo(() => {
     const maxRev = Math.max(...dailyData.map((d) => d.revenue), 1000000);
     const maxSpend = Math.max(...dailyData.map((d) => d.spend), 500000);
@@ -333,8 +326,6 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
   };
 
   const yMax = getYScaleMax();
-
-  // Y-axis grid ticks (4 intervals)
   const yTicks = [0, yMax * 0.25, yMax * 0.5, yMax * 0.75, yMax];
 
   const formatYTick = (val: number) => {
@@ -354,7 +345,6 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
     return `Rp${Math.round(val)}`;
   };
 
-  // Generate ROAS line path for combined & roas mode
   const roasLinePath = useMemo(() => {
     if (dailyData.length < 2) return '';
     const points = dailyData.map((d, i) => {
@@ -375,46 +365,42 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
     <div className="h-full flex flex-col">
       {!hideHighlights && <TrendHighlightsStrip records={records} />}
 
-      {/* Main Chart Container Card (COINEST "Cashflow" Card Aesthetic) */}
       <section
         aria-label="Grafik Tren Performa Iklan"
         className="bg-white rounded-2xl border border-[#E2EBE0] p-4 sm:p-5 shadow-card flex-1 flex flex-col"
       >
         <div>
-          {/* Row 1: Title + Days Badge on Left | Total GMV Periode on Right */}
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 mb-3">
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <div className="w-7 h-7 rounded-lg bg-[#EAF2E8] text-[#133326] flex items-center justify-center shrink-0">
-                  <TrendingUp className="w-3.5 h-3.5" />
+                  <TrendingUp className="w-3.5 h-3.5" aria-hidden="true" />
                 </div>
-                <h2 className="text-sm sm:text-base font-extrabold text-[#133326] tracking-tight">
+                <h2 className="text-sm sm:text-base font-bold text-[#133326] tracking-tight">
                   Cashflow & Analisis Tren Harian
                 </h2>
-                <span className="inline-flex items-center whitespace-nowrap shrink-0 text-3xs bg-[#EAF2E8] text-[#133326] px-2 py-0.5 rounded-full font-mono font-bold">
+                <span className="inline-flex items-center whitespace-nowrap shrink-0 text-3xs bg-[#F4F8F3] text-[#133326] border border-[#DCE8DA] px-2 py-0.5 rounded-md font-mono font-semibold">
                   {distinctDatesCount} Hari
                 </span>
               </div>
               <p className="text-2xs text-slate-500 mt-0.5">
-                Visualisasi runtun waktu metrik pendapatan (GMV Ads), belanja iklan (Spend), dan efisiensi ROAS.
+                Visualisasi runtun waktu metrik pendapatan (GMV Ads), belanja iklan (Spend), dan efisiensi ROAS
               </p>
             </div>
 
             {distinctDatesCount >= 2 && highlights && (
-              <div className="sm:text-right shrink-0 bg-[#F6F9F5] px-3 py-1.5 rounded-lg border border-[#E2EBE0] self-start">
-                <span className="text-3xs uppercase tracking-wider text-slate-400 font-bold block">
+              <div className="sm:text-right shrink-0 bg-[#F8FAF7] px-3 py-1.5 rounded-lg border border-[#E2EBE0] self-start">
+                <span className="text-3xs text-slate-500 font-semibold block">
                   Total GMV Periode
                 </span>
-                <span className="text-base sm:text-lg font-extrabold text-[#133326] tabular-nums">
+                <span className="text-base sm:text-lg font-bold text-[#133326] tabular-nums">
                   {formatCurrencyIDR(highlights.totalRevenue)}
                 </span>
               </div>
             )}
           </div>
 
-          {/* Row 2: Single-Line Segmented View Mode Tabs + Legend */}
           <div className="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-3 mb-4 pb-3.5 border-b border-[#ECF2EB]">
-            {/* View Mode Selector Tabs — Clean Segmented Control */}
             <div className="inline-flex items-center rounded-lg border border-[#DCE8DA] p-1 bg-[#EEF3ED] gap-1 overflow-x-auto max-w-full self-start">
               <button
                 type="button"
@@ -425,7 +411,7 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
                     : 'text-slate-600 hover:text-[#133326] border border-transparent'
                 }`}
               >
-                <Layers className="w-3.5 h-3.5" />
+                <Layers className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>GMV & Spend Terpadu</span>
               </button>
               <button
@@ -474,7 +460,6 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
               </button>
             </div>
 
-            {/* Legend */}
             {distinctDatesCount >= 2 && (
               <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600">
                 {chartView === 'combined' && (
@@ -486,7 +471,7 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className="w-3 h-3 rounded-xs bg-[#94E169] inline-block" />
+                      <span className="w-3 h-3 rounded-xs bg-[#3B7A57] inline-block" />
                       <span className="font-semibold text-[#133326]">
                         Spend (Expense)
                       </span>
@@ -509,7 +494,7 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
                 )}
                 {chartView === 'spend' && (
                   <div className="flex items-center gap-1.5">
-                    <span className="w-3 h-3 rounded-xs bg-[#94E169] inline-block" />
+                    <span className="w-3 h-3 rounded-xs bg-[#3B7A57] inline-block" />
                     <span className="font-semibold text-[#133326]">
                       Realisasi Spend Iklan
                     </span>
@@ -537,8 +522,7 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
         </div>
 
         {distinctDatesCount < 2 ? (
-          /* Limited State for single day */
-          <div className="rounded-2xl border border-dashed border-[#DCE8DA] bg-[#F6F9F5] p-6 sm:p-8 text-center">
+          <div className="rounded-xl border border-dashed border-[#DCE8DA] bg-[#F8FAF7] p-6 sm:p-8 text-center">
             <div className="max-w-md mx-auto">
               <div className="w-10 h-10 rounded-full bg-[#EAF2E8] text-[#133326] flex items-center justify-center mx-auto mb-3">
                 <TrendingUp className="w-5 h-5" aria-hidden="true" />
@@ -546,15 +530,15 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
               <h3 className="text-sm font-bold text-[#133326]">
                 Data tren membutuhkan minimal dua hari
               </h3>
-              <p className="text-xs text-slate-500 mt-1.5 leading-relaxed">
+              <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
                 Filter saat ini hanya mencakup 1 hari (
-                {dailyData[0]?.date ? formatDateWIB(dailyData[0].date) : '—'}).
+                {dailyData[0]?.date ? formatDateWIB(dailyData[0].date) : '-'}).
                 Pilih periode <strong>30 Hari Terakhir</strong> pada filter di
                 atas untuk visualisasi tren lengkap.
               </p>
               {dailyData.length > 0 && (
-                <div className="mt-4 inline-flex items-center gap-3 px-4 py-2 bg-white border border-[#E2EBE0] rounded-xl text-xs font-mono">
-                  <Calendar className="w-4 h-4 text-[#133326]" />
+                <div className="mt-4 inline-flex items-center gap-3 px-4 py-2 bg-white border border-[#E2EBE0] rounded-lg text-xs font-mono">
+                  <Calendar className="w-4 h-4 text-[#133326]" aria-hidden="true" />
                   <span>{formatDateWIB(dailyData[0].date)}:</span>
                   <strong className="text-[#133326]">
                     {formatCurrencyIDR(dailyData[0].revenue)} GMV
@@ -568,7 +552,6 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
             </div>
           </div>
         ) : (
-          /* High-Definition Responsive SVG Chart — overflow-visible ensures tooltip is NEVER clipped */
           <div
             ref={containerRef}
             className="relative w-full overflow-visible select-none flex-1 flex flex-col justify-between"
@@ -578,7 +561,6 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
               viewBox={`0 0 ${chartWidth} ${chartHeight}`}
               className="w-full h-auto overflow-visible font-sans"
             >
-              {/* Horizontal Gridlines & Y-Axis Labels */}
               {yTicks.map((tick, i) => {
                 const ratio = tick / yMax;
                 const y = padding.top + innerHeight - ratio * innerHeight;
@@ -597,7 +579,7 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
                       x={padding.left - 12}
                       y={y + 4}
                       textAnchor="end"
-                      className="text-3xs fill-slate-400 font-mono font-medium"
+                      className="text-3xs fill-slate-500 font-mono font-medium"
                     >
                       {formatYTick(tick)}
                     </text>
@@ -605,13 +587,11 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
                 );
               })}
 
-              {/* Data Rendering */}
               {dailyData.map((d, i) => {
                 const slotWidth = innerWidth / dailyData.length;
                 const slotCenterX = padding.left + i * slotWidth + slotWidth / 2;
                 const barWidth = Math.max(4, Math.min(18, slotWidth * 0.42));
 
-                // Height calculations
                 const revHeight = Math.max(3, (d.revenue / yMax) * innerHeight);
                 const spendHeight = Math.max(3, (d.spend / yMax) * innerHeight);
                 const ordersHeight = Math.max(3, (d.orders / yMax) * innerHeight);
@@ -619,7 +599,6 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
 
                 const isHovered = hoveredIndex === i;
 
-                // Prevent X-axis date ticks from overlapping at the end (e.g. 11/10 and 11/11)
                 const tickStep = Math.max(1, Math.ceil(dailyData.length / 7));
                 const isLastTick = i === dailyData.length - 1;
                 const isPeriodicTick =
@@ -633,7 +612,6 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
                     className="cursor-pointer"
                     onMouseEnter={() => setHoveredIndex(i)}
                   >
-                    {/* Invisible hover detection strip */}
                     <rect
                       x={padding.left + i * slotWidth}
                       y={padding.top}
@@ -642,7 +620,6 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
                       fill="transparent"
                     />
 
-                    {/* Active hover highlight column */}
                     {isHovered && (
                       <rect
                         x={padding.left + i * slotWidth + 2}
@@ -655,10 +632,8 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
                       />
                     )}
 
-                    {/* Chart View Modes */}
                     {chartView === 'combined' && (
                       <>
-                        {/* GMV Bar (Deep Forest Green) */}
                         <rect
                           x={slotCenterX - barWidth - 1}
                           y={padding.top + innerHeight - revHeight}
@@ -668,14 +643,13 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
                           fill="#133326"
                           opacity={isHovered ? '1' : '0.92'}
                         />
-                        {/* Spend Bar (Fresh Mint Lime) */}
                         <rect
                           x={slotCenterX + 1}
                           y={padding.top + innerHeight - spendHeight}
                           width={barWidth}
                           height={spendHeight}
                           rx="3.5"
-                          fill="#94E169"
+                          fill="#3B7A57"
                           opacity={isHovered ? '1' : '0.92'}
                         />
                       </>
@@ -700,7 +674,7 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
                         width={barWidth * 1.6}
                         height={spendHeight}
                         rx="4"
-                        fill="#94E169"
+                        fill="#3B7A57"
                         opacity={isHovered ? '1' : '0.95'}
                       />
                     )}
@@ -729,7 +703,6 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
                       />
                     )}
 
-                    {/* X-Axis date label ticks (non-overlapping) */}
                     {showXLabel && (
                       <text
                         x={slotCenterX}
@@ -744,7 +717,6 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
                 );
               })}
 
-              {/* ROAS Trend Overlay Curve for Combined Mode */}
               {chartView === 'combined' && (
                 <path
                   d={roasLinePath}
@@ -757,34 +729,30 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
               )}
             </svg>
 
-            {/* Unclipped, Compact 2-Column Floating Tooltip Card */}
             {activeDay && hoveredIndex !== null && (
               <div
-                className="absolute z-40 pointer-events-none bg-white/98 backdrop-blur-md text-[#133326] p-3.5 rounded-2xl shadow-2xl text-xs font-sans border border-[#C8DAC4] w-[310px] sm:w-[340px]"
+                className="absolute z-40 pointer-events-none bg-white/98 backdrop-blur-md text-[#133326] p-3.5 rounded-xl shadow-xl text-xs font-sans border border-[#C8DAC4] w-[310px] sm:w-[340px]"
                 style={{
                   top: '0px',
                   left: isRightHalf ? '12%' : '52%',
                 }}
               >
-                {/* Tooltip Header: Date + ROAS Pill */}
                 <div className="flex items-center justify-between border-b border-[#ECF2EB] pb-2 mb-2.5">
-                  <span className="font-extrabold text-sm text-[#133326]">
+                  <span className="font-bold text-sm text-[#133326]">
                     {formatDateWIB(activeDay.date)}
                   </span>
-                  <span className="font-mono text-2xs bg-[#A7E97F] px-2.5 py-0.5 rounded-full text-[#133326] font-extrabold">
+                  <span className="font-mono text-2xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-md font-semibold tabular-nums">
                     ROAS {formatRoas(activeDay.roas)}
                   </span>
                 </div>
 
-                {/* 2x2 Compact Metric Grid inside Tooltip — Never gets cut off vertically! */}
                 <div className="grid grid-cols-2 gap-2 font-mono text-2xs">
-                  {/* Box 1: GMV Ads */}
-                  <div className="bg-[#F6F9F5] p-2 rounded-xl border border-[#E2EBE0]">
-                    <div className="flex items-center gap-1.5 text-3xs font-sans font-semibold text-slate-500">
+                  <div className="bg-[#F8FAF7] p-2 rounded-lg border border-[#E2EBE0]">
+                    <div className="flex items-center gap-1.5 text-3xs font-sans font-semibold text-slate-600">
                       <span className="w-2 h-2 rounded-full bg-[#133326]" />
                       <span>GMV Ads</span>
                     </div>
-                    <div className="font-extrabold text-xs text-[#133326] mt-0.5 tabular-nums">
+                    <div className="font-bold text-xs text-[#133326] mt-0.5 tabular-nums">
                       {formatCurrencyIDR(activeDay.revenue)}
                     </div>
                     {activeDay.hasTarget && activeDay.targetRevenue > 0 && (
@@ -792,7 +760,7 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
                         <span className="truncate">
                           Tgt: {formatCurrencyIDR(activeDay.targetRevenue)}
                         </span>
-                        <span className="font-bold ml-1">
+                        <span className="font-semibold ml-1">
                           {(
                             (activeDay.revenue / activeDay.targetRevenue) *
                             100
@@ -803,13 +771,12 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
                     )}
                   </div>
 
-                  {/* Box 2: Spend */}
-                  <div className="bg-[#F6F9F5] p-2 rounded-xl border border-[#E2EBE0]">
-                    <div className="flex items-center gap-1.5 text-3xs font-sans font-semibold text-slate-500">
-                      <span className="w-2 h-2 rounded-full bg-[#94E169]" />
+                  <div className="bg-[#F8FAF7] p-2 rounded-lg border border-[#E2EBE0]">
+                    <div className="flex items-center gap-1.5 text-3xs font-sans font-semibold text-slate-600">
+                      <span className="w-2 h-2 rounded-full bg-[#3B7A57]" />
                       <span>Spend Iklan</span>
                     </div>
-                    <div className="font-extrabold text-xs text-[#133326] mt-0.5 tabular-nums">
+                    <div className="font-bold text-xs text-[#133326] mt-0.5 tabular-nums">
                       {formatCurrencyIDR(activeDay.spend)}
                     </div>
                     {activeDay.hasTarget && activeDay.targetSpend > 0 && (
@@ -817,7 +784,7 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
                         <span className="truncate">
                           Tgt: {formatCurrencyIDR(activeDay.targetSpend)}
                         </span>
-                        <span className="font-bold text-[#133326] ml-1">
+                        <span className="font-semibold text-[#133326] ml-1">
                           {(
                             (activeDay.spend / activeDay.targetSpend) *
                             100
@@ -828,18 +795,17 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
                     )}
                   </div>
 
-                  {/* Box 3: Paid Order */}
-                  <div className="bg-[#F6F9F5] p-2 rounded-xl border border-[#E2EBE0]">
-                    <div className="text-3xs font-sans font-semibold text-slate-500">
+                  <div className="bg-[#F8FAF7] p-2 rounded-lg border border-[#E2EBE0]">
+                    <div className="text-3xs font-sans font-semibold text-slate-600">
                       Paid Order
                     </div>
-                    <div className="font-extrabold text-xs text-[#133326] mt-0.5 tabular-nums">
+                    <div className="font-bold text-xs text-[#133326] mt-0.5 tabular-nums">
                       {formatNumber(activeDay.orders)} order
                     </div>
                     {activeDay.hasTarget && activeDay.targetOrders > 0 && (
                       <div className="flex items-center justify-between text-3xs font-sans text-slate-500 mt-0.5">
                         <span>Tgt: {formatNumber(activeDay.targetOrders)}</span>
-                        <span className="font-bold text-[#133326]">
+                        <span className="font-semibold text-[#133326]">
                           {(
                             (activeDay.orders / activeDay.targetOrders) *
                             100
@@ -850,15 +816,14 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
                     )}
                   </div>
 
-                  {/* Box 4: Spend / Order (CPO) */}
-                  <div className="bg-[#F6F9F5] p-2 rounded-xl border border-[#E2EBE0] flex flex-col justify-between">
-                    <div className="text-3xs font-sans font-semibold text-slate-500">
+                  <div className="bg-[#F8FAF7] p-2 rounded-lg border border-[#E2EBE0] flex flex-col justify-between">
+                    <div className="text-3xs font-sans font-semibold text-slate-600">
                       Spend / Order (CPO)
                     </div>
-                    <div className="font-extrabold text-xs text-[#133326] mt-0.5 tabular-nums">
+                    <div className="font-bold text-xs text-[#133326] mt-0.5 tabular-nums">
                       {formatCurrencyIDR(activeDay.spendPerOrder)}
                     </div>
-                    <div className="text-3xs font-sans text-slate-400 mt-0.5">
+                    <div className="text-3xs font-sans text-slate-500 mt-0.5">
                       Biaya per konversi
                     </div>
                   </div>
@@ -866,11 +831,10 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
               </div>
             )}
 
-            {/* Bottom Live Inspection Strip — Ensures 100% readable values & balanced card height */}
             <div className="mt-3 pt-3 border-t border-[#ECF2EB] flex flex-wrap items-center justify-between gap-2 text-2xs text-slate-500">
               {activeDay ? (
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[#133326]">
-                  <span className="font-sans font-bold text-[#133326] bg-[#EAF2E8] px-2 py-0.5 rounded-md">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[#133326] tabular-nums">
+                  <span className="font-sans font-semibold text-[#133326] bg-[#EAF2E8] px-2 py-0.5 rounded-md">
                     {formatDateWIB(activeDay.date)}
                   </span>
                   <span>
@@ -885,17 +849,17 @@ export const PerformanceTrend: React.FC<PerformanceTrendProps> = ({
                   <span>
                     CPO: <strong>{formatCurrencyIDR(activeDay.spendPerOrder)}</strong>
                   </span>
-                  <span className="text-emerald-700 font-bold">
+                  <span className="text-emerald-700 font-semibold">
                     ROAS: {formatRoas(activeDay.roas)}
                   </span>
                 </div>
               ) : (
                 <span>
-                  *Arahkan kursor pada batang grafik untuk menginspeksi rincian Realisasi vs Target harian.
+                  Arahkan kursor pada batang grafik untuk menginspeksi rincian Realisasi vs Target harian
                 </span>
               )}
               {highlights && (
-                <span className="font-mono text-slate-500 ml-auto">
+                <span className="font-mono text-slate-600 ml-auto tabular-nums">
                   Blended ROAS Periode:{' '}
                   <strong className="text-[#133326]">
                     {formatRoas(highlights.blendedRoas)}

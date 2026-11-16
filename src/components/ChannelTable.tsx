@@ -27,7 +27,6 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
   const [viewMode, setViewMode] = useState<'summary' | 'daily'>(defaultView);
   const [dailyFilter, setDailyFilter] = useState<string>('');
 
-  // Aggregated data per channel + adType across selected period
   const aggregatedSummaries: ChannelAggregatedSummary[] = useMemo(() => {
     const map = new Map<
       string,
@@ -85,7 +84,6 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
       else if (r.status === 'partial') cur.partialDays++;
       else cur.issueDays++;
 
-      // Actuals
       if (r.actualSpend !== null) {
         cur.spend += r.actualSpend;
         cur.hasSpend = true;
@@ -99,7 +97,6 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
         cur.hasOrders = true;
       }
 
-      // Targets
       if (r.targetSpend !== null) {
         cur.targetSpend += r.targetSpend;
         cur.hasTargetSpend = true;
@@ -204,7 +201,6 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
     });
   }, [records]);
 
-  // Filtered daily records sorted newest to oldest
   const sortedDailyRecords = useMemo(() => {
     let list = [...records].sort((a, b) =>
       b.reportDate.localeCompare(a.reportDate)
@@ -227,23 +223,21 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
       aria-label="Tabel Rincian Kanal Iklan"
       className="bg-white rounded-2xl border border-[#E2EBE0] shadow-card overflow-hidden mb-6"
     >
-      {/* Table Header toolbar with View Mode Switcher (COINEST "Recent Transactions" style) */}
       <div className="p-5 border-b border-[#ECF2EB] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div className="flex items-center gap-2.5">
             <h2 className="text-base sm:text-lg font-bold text-[#133326] tracking-tight">
               Performa per Kanal Iklan
             </h2>
-            <span className="text-2xs bg-[#EAF2E8] text-[#133326] px-2.5 py-0.5 rounded-full font-mono font-bold">
+            <span className="text-3xs bg-[#F4F8F3] text-[#133326] border border-[#DCE8DA] px-2 py-0.5 rounded-md font-mono font-semibold">
               {aggregatedSummaries.length} Kanal Aktif
             </span>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Perbandingan realisasi dan target spend, revenue GMV, volume order, serta blended ROAS.
+            Perbandingan realisasi dan target spend, revenue GMV, volume order, serta blended ROAS
           </p>
         </div>
 
-        {/* View Switcher: Summary vs Daily Breakdown */}
         <div className="inline-flex rounded-lg border border-[#DCE8DA] p-1 bg-[#EEF3ED] self-start sm:self-center">
           <button
             type="button"
@@ -254,7 +248,7 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                 : 'text-slate-600 hover:text-[#133326] border border-transparent'
             }`}
           >
-            <Layers className="w-3.5 h-3.5" />
+            <Layers className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Ringkasan Kanal</span>
           </button>
           <button
@@ -266,47 +260,45 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                 : 'text-slate-600 hover:text-[#133326] border border-transparent'
             }`}
           >
-            <TableIcon className="w-3.5 h-3.5" />
+            <TableIcon className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Rincian Harian ({records.length})</span>
           </button>
         </div>
       </div>
 
       {viewMode === 'summary' ? (
-        /* Summary View per Channel & Ad Type */
         <div className="overflow-x-auto">
           <table className="min-w-full divide-y divide-[#ECF2EB] text-left text-sm">
-            {/* COINEST Signature Soft Sage Green Table Header */}
-            <thead className="bg-[#EAF2E8] text-[#133326] font-bold text-xs uppercase tracking-wider">
+            <thead className="bg-[#F4F8F3] text-[#133326] font-semibold text-xs border-b border-[#E2EBE0]">
               <tr>
-                <th scope="col" className="px-3.5 py-3.5">
+                <th scope="col" className="px-3.5 py-3">
                   Kanal
                 </th>
-                <th scope="col" className="px-3.5 py-3.5">
+                <th scope="col" className="px-3.5 py-3">
                   Jenis Iklan
                 </th>
-                <th scope="col" className="px-3.5 py-3.5 text-right">
+                <th scope="col" className="px-3.5 py-3 text-right">
                   Realisasi & Target Spend
                 </th>
-                <th scope="col" className="px-3.5 py-3.5 text-right">
+                <th scope="col" className="px-3.5 py-3 text-right">
                   Realisasi & Target GMV
                 </th>
-                <th scope="col" className="px-3.5 py-3.5 text-right">
+                <th scope="col" className="px-3.5 py-3 text-right">
                   Paid Order
                 </th>
-                <th scope="col" className="px-3.5 py-3.5 text-right">
+                <th scope="col" className="px-3.5 py-3 text-right">
                   Blended ROAS
                 </th>
-                <th scope="col" className="px-3.5 py-3.5">
+                <th scope="col" className="px-3.5 py-3">
                   Kelengkapan Data
                 </th>
-                <th scope="col" className="px-3.5 py-3.5">
+                <th scope="col" className="px-3.5 py-3">
                   Status Terkini
                 </th>
-                <th scope="col" className="px-3.5 py-3.5">
+                <th scope="col" className="px-3.5 py-3">
                   PIC
                 </th>
-                <th scope="col" className="px-3.5 py-3.5 text-center">
+                <th scope="col" className="px-3.5 py-3 text-center">
                   Aksi
                 </th>
               </tr>
@@ -329,19 +321,16 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                 return (
                   <tr
                     key={`${item.channel}_${item.adType}`}
-                    className="hover:bg-[#F6F9F5] transition-colors"
+                    className="hover:bg-[#F8FAF7] transition-colors"
                   >
-                    {/* Channel */}
                     <td className="px-3.5 py-3.5 font-bold text-[#133326] whitespace-nowrap">
                       {item.channel}
                     </td>
 
-                    {/* Ad Type */}
                     <td className="px-3.5 py-3.5 text-xs text-slate-600 max-w-[180px]">
                       {item.adType}
                     </td>
 
-                    {/* Total Spend */}
                     <td className="px-3.5 py-3.5 whitespace-nowrap text-right font-mono tabular-nums text-[#133326] font-medium">
                       {item.totalSpend !== null ? (
                         <div>
@@ -368,7 +357,7 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                         </div>
                       ) : (
                         <div>
-                          <span className="text-slate-400 font-sans">—</span>
+                          <span className="text-slate-400 font-sans">-</span>
                           {item.totalTargetSpend !== null && (
                             <div className="text-3xs text-slate-400 font-sans">
                               Tgt: {formatCurrencyIDR(item.totalTargetSpend)}
@@ -378,7 +367,6 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                       )}
                     </td>
 
-                    {/* Total GMV */}
                     <td className="px-3.5 py-3.5 whitespace-nowrap text-right font-mono tabular-nums text-[#133326] font-bold">
                       {item.totalRevenue !== null ? (
                         <div>
@@ -408,7 +396,7 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                       ) : (
                         <div>
                           <span className="text-slate-400 font-sans font-normal">
-                            —
+                            -
                           </span>
                           {item.totalTargetRevenue !== null && (
                             <div className="text-3xs text-slate-400 font-sans">
@@ -419,7 +407,6 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                       )}
                     </td>
 
-                    {/* Orders */}
                     <td className="px-3.5 py-3.5 whitespace-nowrap text-right font-mono tabular-nums text-[#133326]">
                       {item.totalOrders !== null ? (
                         <div>
@@ -433,7 +420,7 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                         </div>
                       ) : (
                         <div>
-                          <span className="text-slate-400 font-sans">—</span>
+                          <span className="text-slate-400 font-sans">-</span>
                           {item.totalTargetOrders !== null && (
                             <div className="text-3xs text-slate-400 font-sans">
                               Tgt: {formatNumber(item.totalTargetOrders)}
@@ -443,11 +430,10 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                       )}
                     </td>
 
-                    {/* Blended ROAS */}
                     <td className="px-3.5 py-3.5 whitespace-nowrap text-right font-mono tabular-nums font-bold">
                       {item.blendedRoas !== null ? (
                         <div>
-                          <span className="text-[#133326] bg-[#D7F7C4] px-2.5 py-0.5 rounded-full text-xs">
+                          <span className="text-emerald-800 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md text-xs font-semibold">
                             {formatRoas(item.blendedRoas)}
                           </span>
                           {item.targetRoas !== null && (
@@ -459,7 +445,7 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                       ) : (
                         <div>
                           <span className="text-slate-400 font-sans font-normal">
-                            —
+                            -
                           </span>
                           {item.targetRoas !== null && (
                             <div className="text-3xs text-slate-500 font-sans font-normal mt-0.5">
@@ -470,9 +456,8 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                       )}
                     </td>
 
-                    {/* Coverage Days */}
                     <td className="px-3.5 py-3.5 whitespace-nowrap text-xs text-slate-600">
-                      <div className="flex items-center gap-1 font-mono">
+                      <div className="flex items-center gap-1 font-mono tabular-nums">
                         <span className="font-bold text-[#133326]">
                           {item.verifiedDays}
                         </span>
@@ -486,10 +471,9 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                       )}
                     </td>
 
-                    {/* Latest Status */}
                     <td className="px-3.5 py-3.5 whitespace-nowrap">
                       <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${statusMeta.badgeBg} ${statusMeta.badgeText} ${statusMeta.badgeBorder}`}
+                        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold border ${statusMeta.badgeBg} ${statusMeta.badgeText} ${statusMeta.badgeBorder}`}
                       >
                         <span
                           className={`w-1.5 h-1.5 rounded-full ${statusMeta.dotColor}`}
@@ -498,15 +482,13 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                       </span>
                     </td>
 
-                    {/* PIC */}
                     <td
                       className="px-3.5 py-3.5 text-xs text-slate-600 max-w-[120px] truncate"
-                      title={item.pic || '—'}
+                      title={item.pic || '-'}
                     >
-                      {item.pic || '—'}
+                      {item.pic || '-'}
                     </td>
 
-                    {/* Action */}
                     <td className="px-3.5 py-3.5 whitespace-nowrap text-center">
                       <button
                         type="button"
@@ -514,10 +496,10 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                           sampleRecord && onSelectRecord(sampleRecord)
                         }
                         aria-label={`Lihat detail kanal ${item.channel}`}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-[#133326] bg-[#EAF2E8] hover:bg-[#A7E97F] rounded-full transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#133326] bg-white hover:bg-[#EAF2E8] border border-[#DCE8DA] hover:border-[#B5CEB2] rounded-lg shadow-2xs transition-colors"
                       >
                         <span>Detail</span>
-                        <ChevronRight className="w-3.5 h-3.5" />
+                        <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
                     </td>
                   </tr>
@@ -527,27 +509,30 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
           </table>
         </div>
       ) : (
-        /* Daily Breakdown View */
         <div>
-          <div className="p-3.5 bg-[#F6F9F5] border-b border-[#E2EBE0] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="p-3.5 bg-[#F8FAF7] border-b border-[#E2EBE0] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div className="relative w-full sm:w-80">
-              <Search className="w-3.5 h-3.5 absolute left-3.5 top-2.5 text-slate-400" />
+              <label htmlFor="daily-records-search" className="sr-only">
+                Cari tanggal, kanal, atau PIC
+              </label>
+              <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" aria-hidden="true" />
               <input
+                id="daily-records-search"
                 type="text"
-                placeholder="Cari tanggal (2026-11-05), kanal, atau PIC..."
+                placeholder="Cari tanggal (2026-11-05), kanal, atau PIC"
                 value={dailyFilter}
                 onChange={(e) => setDailyFilter(e.target.value)}
-                className="w-full text-xs bg-white border border-[#DCE8DA] rounded-full pl-9 pr-3.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#133326]"
+                className="w-full text-xs bg-white border border-[#DCE8DA] rounded-lg pl-9 pr-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-[#133326]/15 focus:border-[#133326]"
               />
             </div>
-            <div className="text-xs text-slate-500 font-medium">
+            <div className="text-xs text-slate-600 font-medium tabular-nums">
               Menampilkan {sortedDailyRecords.length} baris data
             </div>
           </div>
 
           <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
             <table className="min-w-full divide-y divide-[#ECF2EB] text-left text-sm">
-              <thead className="bg-[#EAF2E8] text-[#133326] font-bold text-xs uppercase tracking-wider sticky top-0 z-10">
+              <thead className="bg-[#F4F8F3] text-[#133326] font-semibold text-xs border-b border-[#E2EBE0] sticky top-0 z-10">
                 <tr>
                   <th scope="col" className="px-4 py-3">
                     Tanggal
@@ -589,9 +574,9 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                   return (
                     <tr
                       key={record.id}
-                      className="hover:bg-[#F6F9F5] transition-colors"
+                      className="hover:bg-[#F8FAF7] transition-colors"
                     >
-                      <td className="px-4 py-3 whitespace-nowrap font-mono text-xs text-[#133326] font-medium">
+                      <td className="px-4 py-3 whitespace-nowrap font-mono text-xs text-[#133326] font-medium tabular-nums">
                         {record.reportDate}
                       </td>
                       <td className="px-4 py-3 font-bold text-[#133326] text-xs whitespace-nowrap">
@@ -604,22 +589,21 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                         {record.adType}
                       </td>
 
-                      {/* Spend */}
                       <td className="px-4 py-3 whitespace-nowrap text-right font-mono tabular-nums text-xs text-[#133326]">
                         {record.actualSpend !== null ? (
                           <div>
                             <div>{formatCurrencyIDR(record.actualSpend)}</div>
                             {record.targetSpend !== null && (
-                              <div className="text-3xs text-slate-400 font-sans">
+                              <div className="text-3xs text-slate-500 font-sans">
                                 Tgt: {formatCurrencyIDR(record.targetSpend)}
                               </div>
                             )}
                           </div>
                         ) : (
                           <div>
-                            <span className="text-slate-400 font-sans">—</span>
+                            <span className="text-slate-400 font-sans">-</span>
                             {record.targetSpend !== null && (
-                              <div className="text-3xs text-slate-400 font-sans">
+                              <div className="text-3xs text-slate-500 font-sans">
                                 Tgt: {formatCurrencyIDR(record.targetSpend)}
                               </div>
                             )}
@@ -627,7 +611,6 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                         )}
                       </td>
 
-                      {/* GMV Ads */}
                       <td className="px-4 py-3 whitespace-nowrap text-right font-mono tabular-nums text-xs font-bold text-[#133326]">
                         {record.actualRevenue !== null ? (
                           <div>
@@ -641,10 +624,10 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                         ) : (
                           <div>
                             <span className="text-slate-400 font-sans font-normal">
-                              —
+                              -
                             </span>
                             {record.targetRevenue !== null && (
-                              <div className="text-3xs text-slate-400 font-sans">
+                              <div className="text-3xs text-slate-500 font-sans">
                                 Tgt: {formatCurrencyIDR(record.targetRevenue)}
                               </div>
                             )}
@@ -652,22 +635,21 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                         )}
                       </td>
 
-                      {/* Orders */}
                       <td className="px-4 py-3 whitespace-nowrap text-right font-mono tabular-nums text-xs text-[#133326]">
                         {record.actualOrders !== null ? (
                           <div>
                             <div>{formatNumber(record.actualOrders)}</div>
                             {record.targetOrders !== null && (
-                              <div className="text-3xs text-slate-400 font-sans">
+                              <div className="text-3xs text-slate-500 font-sans">
                                 Tgt: {formatNumber(record.targetOrders)}
                               </div>
                             )}
                           </div>
                         ) : (
                           <div>
-                            <span className="text-slate-400 font-sans">—</span>
+                            <span className="text-slate-400 font-sans">-</span>
                             {record.targetOrders !== null && (
-                              <div className="text-3xs text-slate-400 font-sans">
+                              <div className="text-3xs text-slate-500 font-sans">
                                 Tgt: {formatNumber(record.targetOrders)}
                               </div>
                             )}
@@ -675,17 +657,15 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                         )}
                       </td>
 
-                      {/* ROAS */}
                       <td className="px-4 py-3 whitespace-nowrap text-right font-mono tabular-nums text-xs font-bold text-emerald-700">
                         {record.sourceRoas !== null
                           ? formatRoas(record.sourceRoas)
-                          : '—'}
+                          : '-'}
                       </td>
 
-                      {/* Status */}
                       <td className="px-4 py-3 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-2xs font-bold border ${statusMeta.badgeBg} ${statusMeta.badgeText} ${statusMeta.badgeBorder}`}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-2xs font-semibold border ${statusMeta.badgeBg} ${statusMeta.badgeText} ${statusMeta.badgeBorder}`}
                         >
                           <span
                             className={`w-1.5 h-1.5 rounded-full ${statusMeta.dotColor}`}
@@ -694,21 +674,19 @@ export const ChannelTable: React.FC<ChannelTableProps> = ({
                         </span>
                       </td>
 
-                      {/* PIC */}
                       <td
-                        className="px-4 py-3 text-xs text-slate-500 max-w-[120px] truncate"
+                        className="px-4 py-3 text-xs text-slate-600 max-w-[120px] truncate"
                         title={record.pic || ''}
                       >
-                        {record.pic || '—'}
+                        {record.pic || '-'}
                       </td>
 
-                      {/* Action */}
                       <td className="px-4 py-3 whitespace-nowrap text-center">
                         <button
                           type="button"
                           onClick={() => onSelectRecord(record)}
                           aria-label={`Rincian data ${record.channel} ${record.reportDate}`}
-                          className="px-2.5 py-1 text-xs text-[#133326] bg-[#EAF2E8] hover:bg-[#A7E97F] rounded-full font-bold transition-colors"
+                          className="px-2.5 py-1 text-xs font-semibold text-[#133326] bg-white hover:bg-[#EAF2E8] border border-[#DCE8DA] hover:border-[#B5CEB2] rounded-lg shadow-2xs transition-colors"
                         >
                           Detail
                         </button>

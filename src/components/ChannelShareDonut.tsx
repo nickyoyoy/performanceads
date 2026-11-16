@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { AdsDailyRecord } from '../types/ads';
 import { formatCurrencyIDR, formatRoas } from '../utils/formatters';
-import { PieChart, ArrowUpRight } from 'lucide-react';
+import { PieChart, ChevronRight } from 'lucide-react';
 
 interface ChannelShareDonutProps {
   records: AdsDailyRecord[];
@@ -12,39 +12,39 @@ type DonutMetricMode = 'revenue' | 'spend';
 
 const SEGMENT_STYLES = [
   {
-    stroke: '#133326', // Deep Forest Green
+    stroke: '#133326',
     pillBg: 'bg-[#133326]',
     pillText: 'text-white',
-    dotBg: 'bg-[#133326]',
+    pillBorder: 'border-[#133326]',
   },
   {
-    stroke: '#94E169', // Fresh Mint Lime
-    pillBg: 'bg-[#A7E97F]',
+    stroke: '#2D6A4F',
+    pillBg: 'bg-[#2D6A4F]',
+    pillText: 'text-white',
+    pillBorder: 'border-[#2D6A4F]',
+  },
+  {
+    stroke: '#529471',
+    pillBg: 'bg-[#EAF2E8]',
     pillText: 'text-[#133326]',
-    dotBg: 'bg-[#94E169]',
+    pillBorder: 'border-[#C8DAC4]',
   },
   {
-    stroke: '#C7F2AE', // Soft Botanical Mint
-    pillBg: 'bg-[#D7F7C4]',
+    stroke: '#84A98C',
+    pillBg: 'bg-[#F4F8F3]',
     pillText: 'text-[#133326]',
-    dotBg: 'bg-[#C7F2AE]',
+    pillBorder: 'border-[#DCE8DA]',
   },
   {
-    stroke: '#DCE8DA', // Sage Grey-Green
-    pillBg: 'bg-[#E5EEE3]',
-    pillText: 'text-[#1E4A38]',
-    dotBg: 'bg-[#DCE8DA]',
-  },
-  {
-    stroke: '#BCC9BA', // Muted Sage
-    pillBg: 'bg-[#D5DFD3]',
-    pillText: 'text-[#133326]',
-    dotBg: 'bg-[#BCC9BA]',
+    stroke: '#B7C9B5',
+    pillBg: 'bg-slate-100',
+    pillText: 'text-slate-700',
+    pillBorder: 'border-slate-200',
   },
 ];
 
 function formatCompactMillions(val: number | null): string {
-  if (val === null || isNaN(val)) return '—';
+  if (val === null || isNaN(val)) return '-';
   if (val >= 1_000_000_000) {
     return `Rp${(val / 1_000_000_000).toLocaleString('id-ID', {
       minimumFractionDigits: 1,
@@ -133,7 +133,6 @@ export const ChannelShareDonut: React.FC<ChannelShareDonutProps> = ({
     };
   }, [records, mode]);
 
-  // SVG Donut ring geometry
   const size = 196;
   const strokeWidth = 26;
   const center = size / 2;
@@ -165,27 +164,25 @@ export const ChannelShareDonut: React.FC<ChannelShareDonutProps> = ({
   return (
     <div className="bg-white rounded-2xl border border-[#E2EBE0] shadow-card p-4 sm:p-5 flex flex-col justify-between h-full">
       <div>
-        {/* Card Header */}
         <div className="flex items-center justify-between gap-3 mb-3">
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-7 h-7 rounded-lg bg-[#EAF2E8] flex items-center justify-center text-[#133326] shrink-0">
-              <PieChart className="w-3.5 h-3.5" />
+              <PieChart className="w-3.5 h-3.5" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm sm:text-base font-extrabold text-[#133326] tracking-tight truncate">
+              <h2 className="text-sm sm:text-base font-bold text-[#133326] tracking-tight truncate">
                 Statistik Kanal
-              </h3>
+              </h2>
               <p className="text-3xs text-slate-500 truncate">
-                Distribusi porsi per kanal
+                Distribusi porsi per kanal iklan
               </p>
             </div>
           </div>
-          <span className="inline-flex items-center whitespace-nowrap shrink-0 px-2.5 py-0.5 rounded-full text-3xs font-bold bg-[#EAF2E8] text-[#133326]">
+          <span className="inline-flex items-center whitespace-nowrap shrink-0 px-2 py-0.5 rounded-md text-3xs font-semibold bg-[#F4F8F3] text-[#133326] border border-[#DCE8DA]">
             {channelBreakdown.items.length} Kanal
           </span>
         </div>
 
-        {/* Clean Dual Metric Tabs */}
         <div className="grid grid-cols-2 border-b border-[#E2EBE0] mb-3.5">
           <button
             type="button"
@@ -193,7 +190,7 @@ export const ChannelShareDonut: React.FC<ChannelShareDonutProps> = ({
             className={`pb-2 text-2xs font-semibold transition-colors duration-150 text-center border-b-2 -mb-[1px] ${
               mode === 'revenue'
                 ? 'border-[#133326] text-[#133326]'
-                : 'border-transparent text-slate-400 hover:text-slate-600'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
             GMV Ads ({formatCompactMillions(channelBreakdown.totalRevenue)})
@@ -204,22 +201,21 @@ export const ChannelShareDonut: React.FC<ChannelShareDonutProps> = ({
             className={`pb-2 text-2xs font-semibold transition-colors duration-150 text-center border-b-2 -mb-[1px] ${
               mode === 'spend'
                 ? 'border-[#133326] text-[#133326]'
-                : 'border-transparent text-slate-400 hover:text-slate-600'
+                : 'border-transparent text-slate-500 hover:text-slate-800'
             }`}
           >
             Spend ({formatCompactMillions(channelBreakdown.totalSpend)})
           </button>
         </div>
 
-        {/* Center SVG Donut Ring */}
         <div className="relative flex items-center justify-center my-2">
           <svg
             width={size}
             height={size}
             viewBox={`0 0 ${size} ${size}`}
             className="transform -rotate-90"
+            aria-label="Diagram lingkaran distribusi kanal"
           >
-            {/* Background Track */}
             <circle
               cx={center}
               cy={center}
@@ -242,7 +238,7 @@ export const ChannelShareDonut: React.FC<ChannelShareDonutProps> = ({
                   strokeDasharray={seg.dashArray}
                   strokeDashoffset={seg.dashOffset}
                   strokeLinecap="butt"
-                  className="transition-all duration-300 cursor-pointer"
+                  className="transition-[stroke-width] duration-150 cursor-pointer"
                   onMouseEnter={() => setHoveredChannel(seg.key)}
                   onMouseLeave={() => setHoveredChannel(null)}
                   onClick={() => onSelectChannel?.(seg.representativeRecord)}
@@ -251,16 +247,15 @@ export const ChannelShareDonut: React.FC<ChannelShareDonutProps> = ({
             })}
           </svg>
 
-          {/* Center Total Label inside Donut */}
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none px-6">
-            <span className="text-3xs font-semibold uppercase tracking-wider text-slate-400 mb-0.5 truncate max-w-[115px]">
+            <span className="text-3xs font-semibold text-slate-500 mb-0.5 truncate max-w-[115px]">
               {activeHoveredItem
                 ? activeHoveredItem.adType.split('(')[0].trim()
                 : mode === 'revenue'
                 ? 'Total GMV Ads'
                 : 'Total Spend'}
             </span>
-            <span className="text-lg font-extrabold text-[#133326] tabular-nums leading-tight">
+            <span className="text-lg font-bold text-[#133326] tabular-nums leading-tight">
               {activeHoveredItem
                 ? formatCompactMillions(activeHoveredItem.value)
                 : formatCompactMillions(channelBreakdown.activeTotal)}
@@ -274,8 +269,7 @@ export const ChannelShareDonut: React.FC<ChannelShareDonutProps> = ({
         </div>
       </div>
 
-      {/* COINEST-style Percentage Pill Breakdown List */}
-      <div className="space-y-2.5 mt-3 pt-3 border-t border-[#ECF2EB]">
+      <div className="space-y-2 mt-3 pt-3 border-t border-[#ECF2EB]">
         {channelBreakdown.items.map((item, idx) => {
           const style = SEGMENT_STYLES[idx % SEGMENT_STYLES.length];
           const pctRounded = Math.round(item.sharePct);
@@ -283,42 +277,45 @@ export const ChannelShareDonut: React.FC<ChannelShareDonutProps> = ({
           const shortAdType = item.adType.split('(')[0].trim();
 
           return (
-            <div
+            <button
               key={item.key}
+              type="button"
               title={item.adType}
               onMouseEnter={() => setHoveredChannel(item.key)}
               onMouseLeave={() => setHoveredChannel(null)}
               onClick={() => onSelectChannel?.(item.representativeRecord)}
-              className={`flex items-center justify-between gap-2.5 p-2 rounded-xl transition-all cursor-pointer ${
-                isHovered ? 'bg-[#F6F9F5] ring-1 ring-[#DCE8DA]' : 'hover:bg-[#F6F9F5]'
+              className={`w-full text-left flex items-center justify-between gap-2.5 p-2 rounded-lg border transition-colors duration-150 ${
+                isHovered
+                  ? 'bg-[#F4F8F3] border-[#DCE8DA]'
+                  : 'bg-transparent border-transparent hover:bg-[#F8FAF7] hover:border-[#ECF2EB]'
               }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <span
-                  className={`inline-flex items-center justify-center min-w-[42px] px-2 py-1 rounded-lg text-xs font-bold tabular-nums shrink-0 ${style.pillBg} ${style.pillText}`}
+                  className={`inline-flex items-center justify-center min-w-[40px] px-2 py-1 rounded-md text-xs font-semibold border tabular-nums shrink-0 ${style.pillBg} ${style.pillText} ${style.pillBorder}`}
                 >
                   {pctRounded}%
                 </span>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1">
-                    <p className="text-xs font-bold text-[#133326] truncate">
+                    <p className="text-xs font-semibold text-[#133326] truncate">
                       {shortAdType}
                     </p>
                     {onSelectChannel && (
-                      <ArrowUpRight className="w-3 h-3 text-slate-400 shrink-0" />
+                      <ChevronRight className="w-3 h-3 text-slate-400 shrink-0" aria-hidden="true" />
                     )}
                   </div>
                   <p className="text-3xs text-slate-500 tabular-nums">
-                    {item.channel} • ROAS {formatRoas(item.roas)}
+                    {item.channel} &bull; ROAS {formatRoas(item.roas)}
                   </p>
                 </div>
               </div>
               <div className="text-right shrink-0">
-                <p className="text-xs font-bold text-[#133326] tabular-nums">
+                <p className="text-xs font-semibold font-mono text-[#133326] tabular-nums">
                   {formatCurrencyIDR(item.value)}
                 </p>
               </div>
-            </div>
+            </button>
           );
         })}
       </div>

@@ -12,16 +12,16 @@ export interface StatusMeta {
 export const STATUS_CONFIG: Record<AdsDataStatus, StatusMeta> = {
   verified: {
     label: 'Terverifikasi',
-    badgeBg: 'bg-[#D7F7C4]',
-    badgeText: 'text-[#133326]',
-    badgeBorder: 'border-[#B9EB9B]',
-    dotColor: 'bg-[#133326]',
-    description: 'Data aktual berhasil ditarik dan terverifikasi dari sumber API/dasbor.',
+    badgeBg: 'bg-emerald-50',
+    badgeText: 'text-emerald-800',
+    badgeBorder: 'border-emerald-200',
+    dotColor: 'bg-emerald-600',
+    description: 'Data aktual berhasil ditarik dan terverifikasi dari sumber API atau dasbor.',
   },
   partial: {
     label: 'Sebagian (Partial)',
     badgeBg: 'bg-amber-50',
-    badgeText: 'text-amber-700',
+    badgeText: 'text-amber-800',
     badgeBorder: 'border-amber-200',
     dotColor: 'bg-amber-500',
     description: 'Sebagian metrik tersedia atau waktu penarikan belum mencakup 24 jam penuh.',
@@ -29,7 +29,7 @@ export const STATUS_CONFIG: Record<AdsDataStatus, StatusMeta> = {
   authentication_required: {
     label: 'Autentikasi Diperlukan',
     badgeBg: 'bg-orange-50',
-    badgeText: 'text-orange-700',
+    badgeText: 'text-orange-800',
     badgeBorder: 'border-orange-200',
     dotColor: 'bg-orange-500',
     description: 'Sesi login kadaluarsa, butuh verifikasi OTP SMS, atau kredensial API belum diotorisasi.',
@@ -37,7 +37,7 @@ export const STATUS_CONFIG: Record<AdsDataStatus, StatusMeta> = {
   unavailable: {
     label: 'Tidak Tersedia',
     badgeBg: 'bg-rose-50',
-    badgeText: 'text-rose-700',
+    badgeText: 'text-rose-800',
     badgeBorder: 'border-rose-200',
     dotColor: 'bg-rose-500',
     description: 'Kanal atau akun iklan belum memiliki akses data aktif untuk periode ini.',
@@ -45,7 +45,7 @@ export const STATUS_CONFIG: Record<AdsDataStatus, StatusMeta> = {
   api_error: {
     label: 'API Error',
     badgeBg: 'bg-red-50',
-    badgeText: 'text-red-700',
+    badgeText: 'text-red-800',
     badgeBorder: 'border-red-200',
     dotColor: 'bg-red-500',
     description: 'Terjadi kegagalan komunikasi HTTP/API pada gateway platform iklan.',
@@ -75,4 +75,3 @@ export const STATUS_CONFIG: Record<AdsDataStatus, StatusMeta> = {
     description: 'Status data belum teridentifikasi secara baku dalam skema.',
   },
 };
-

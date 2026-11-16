@@ -19,14 +19,11 @@ import { AlertTriangle } from 'lucide-react';
 
 export type MainTab = 'overview' | 'analytics' | 'health';
 
-// Initialize Supabase data source instance
 const adsDataSource = new SupabaseAdsDataSource();
 
 export const App: React.FC = () => {
-  // Active primary tab: 'overview' | 'analytics' | 'health'
   const [activeTab, setActiveTab] = useState<MainTab>('overview');
 
-  // Read initial filters from URL query parameters if available, defaulting to 30d
   const [filters, setFilters] = useState<AdsFilters>(() => {
     const params = new URLSearchParams(window.location.search);
     const preset = (params.get('preset') as DatePreset) || '30d';
@@ -45,7 +42,6 @@ export const App: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [selectedRecord, setSelectedRecord] = useState<AdsDailyRecord | null>(null);
 
-  // Sync filters to URL query params
   useEffect(() => {
     const params = new URLSearchParams();
     if (filters.datePreset && filters.datePreset !== '30d') {
@@ -64,7 +60,6 @@ export const App: React.FC = () => {
     window.history.replaceState(null, '', newUrl);
   }, [filters]);
 
-  // Load data function
   const loadData = useCallback(
     async (isRefresh = false) => {
       if (isRefresh) {
@@ -95,7 +90,6 @@ export const App: React.FC = () => {
     loadData(false);
   }, [loadData]);
 
-  // Available unique channels
   const availableChannels = useMemo(() => {
     if (!fetchResult) return ['Shopee', 'TikTok Shop', 'Meta'];
     const set = new Set<string>();
@@ -105,12 +99,10 @@ export const App: React.FC = () => {
     return Array.from(set);
   }, [fetchResult]);
 
-  // Compute calculated KPI metrics for currently filtered records
   const kpiMetrics = useMemo(() => {
     return calculateKpiMetrics(fetchResult?.records || []);
   }, [fetchResult]);
 
-  // Issue count for Data Health tab notification
   const issueSourcesCount = useMemo(() => {
     if (!fetchResult) return 0;
     return fetchResult.records.filter(
@@ -121,14 +113,13 @@ export const App: React.FC = () => {
     ).length;
   }, [fetchResult]);
 
-  // Human-readable active date range text
   const activeDateRangeText = useMemo(() => {
     if (!fetchResult || fetchResult.records.length === 0) return 'Tidak ada data';
     const dates = fetchResult.records
       .map((r) => r.reportDate)
       .filter(Boolean)
       .sort();
-    if (dates.length === 0) return '—';
+    if (dates.length === 0) return '-';
     const minD = dates[0];
     const maxD = dates[dates.length - 1];
     if (minD === maxD) return formatDateWIB(minD);
@@ -155,7 +146,6 @@ export const App: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[#ECF2EB] text-[#133326] flex flex-col">
-      {/* Unified Top Navigation Header & Filter Bar (Full-Width Desktop) */}
       <Header
         filters={filters}
         onFilterChange={setFilters}
@@ -171,156 +161,130 @@ export const App: React.FC = () => {
         issueSourcesCount={issueSourcesCount}
       />
 
-      {/* Main Content Area (Spacious Full-Width Container up to 1600px) */}
       <main className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-6 xl:px-7 2xl:px-8 py-4 sm:py-5">
-          {/* Loading State */}
-          {isLoading && !fetchResult && <LoadingView />}
+        {isLoading && !fetchResult && <LoadingView />}
 
-          {/* Error State */}
-          {error && !fetchResult && (
-            <ErrorView message={error} onRetry={() => loadData(false)} />
-          )}
+        {error && !fetchResult && (
+          <ErrorView message={error} onRetry={() => loadData(false)} />
+        )}
 
-          {/* Loaded Content */}
-          {fetchResult && (
-            <>
-              {/* Fallback Warning if offline snapshot is active */}
-              <FallbackIndicator
-                isFallback={fetchResult.isFallback}
-                sourceUrl={fetchResult.sourceUrl}
-              />
+        {fetchResult && (
+          <>
+            <FallbackIndicator
+              isFallback={fetchResult.isFallback}
+              sourceUrl={fetchResult.sourceUrl}
+            />
 
-              {/* Empty State when filters yield 0 records */}
-              {fetchResult.records.length === 0 ? (
-                <EmptyFilterView onReset={handleResetFilters} />
-              ) : (
-                <>
-                  {/* ======================================================== */}
-                  {/* TAB 1: RINGKASAN EKSEKUTIF (OVERVIEW)                     */}
-                  {/* ======================================================== */}
-                  {activeTab === 'overview' && (
-                    <div className="space-y-4">
-                      {/* Data Quality Banner (if data coverage < 100%) */}
-                      <DataQualityBanner
-                        validCount={kpiMetrics.validRecordsCount}
-                        totalCount={kpiMetrics.totalExpectedRecordsCount}
-                        onScrollToHealth={handleNavigateToHealth}
-                      />
+            {fetchResult.records.length === 0 ? (
+              <EmptyFilterView onReset={handleResetFilters} />
+            ) : (
+              <>
+                {activeTab === 'overview' && (
+                  <div className="space-y-4">
+                    <DataQualityBanner
+                      validCount={kpiMetrics.validRecordsCount}
+                      totalCount={kpiMetrics.totalExpectedRecordsCount}
+                      onScrollToHealth={handleNavigateToHealth}
+                    />
 
-                      {/* Attribution Notice */}
-                      <AttributionNotice />
+                    <AttributionNotice />
 
-                      {/* Executive Hero Card + 6 Metric KPI Summary + Target Progress Tracker */}
-                      <KpiSummary
-                        metrics={kpiMetrics}
-                        periodLabel={`Periode Aktif: ${activeDateRangeText}`}
-                      />
+                    <KpiSummary
+                      metrics={kpiMetrics}
+                      periodLabel={`Periode Aktif: ${activeDateRangeText}`}
+                    />
 
-                      {/* Full-Width 4 Strategic Trend Highlight Cards */}
-                      <TrendHighlightsStrip records={fetchResult.records} />
+                    <TrendHighlightsStrip records={fetchResult.records} />
 
-                      {/* COINEST Middle Section: Cashflow Trend Chart + Statistic Donut Card */}
-                      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch mb-4">
-                        <div className="xl:col-span-8">
-                          <PerformanceTrend
-                            records={fetchResult.records}
-                            hideHighlights={true}
-                          />
-                        </div>
-                        <div className="xl:col-span-4">
-                          <ChannelShareDonut
-                            records={fetchResult.records}
-                            onSelectChannel={setSelectedRecord}
-                          />
-                        </div>
+                    <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch mb-4">
+                      <div className="xl:col-span-8">
+                        <PerformanceTrend
+                          records={fetchResult.records}
+                          hideHighlights={true}
+                        />
                       </div>
-
-                      {/* Channel Summary Table (Recent Transactions Style) */}
-                      <ChannelTable
-                        records={fetchResult.records}
-                        onSelectRecord={setSelectedRecord}
-                      />
+                      <div className="xl:col-span-4">
+                        <ChannelShareDonut
+                          records={fetchResult.records}
+                          onSelectChannel={setSelectedRecord}
+                        />
+                      </div>
                     </div>
-                  )}
 
-                  {/* ======================================================== */}
-                  {/* TAB 2: TREN & RINCIAN KANAL (ANALYTICS DEEP DIVE)        */}
-                  {/* ======================================================== */}
-                  {activeTab === 'analytics' && (
-                    <div className="space-y-4">
-                      <div className="bg-[#EAF2E8] border border-[#C8DAC4] rounded-xl p-3 sm:p-3.5 text-xs text-[#133326]">
-                        <strong>Analisis Mendalam:</strong> Silakan telaah dinamika pergerakan belanja iklan, pendapatan GMV, serta fluktuasi ROAS harian lintas kanal. Anda dapat beralih antara grafik terpadu dan memeriksa tabel rincian harian hingga per tanggal.
-                      </div>
+                    <ChannelTable
+                      records={fetchResult.records}
+                      onSelectRecord={setSelectedRecord}
+                    />
+                  </div>
+                )}
 
-                      {/* Full-Width 4 Strategic Trend Highlight Cards */}
-                      <TrendHighlightsStrip records={fetchResult.records} />
-
-                      <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch mb-4">
-                        <div className="xl:col-span-8">
-                          <PerformanceTrend
-                            records={fetchResult.records}
-                            hideHighlights={true}
-                          />
-                        </div>
-                        <div className="xl:col-span-4">
-                          <ChannelShareDonut
-                            records={fetchResult.records}
-                            onSelectChannel={setSelectedRecord}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Channel Performance Table */}
-                      <ChannelTable
-                        records={fetchResult.records}
-                        onSelectRecord={setSelectedRecord}
-                      />
+                {activeTab === 'analytics' && (
+                  <div className="space-y-4">
+                    <div className="bg-white border border-[#E2EBE0] rounded-xl p-3 sm:p-3.5 text-xs text-slate-600 shadow-2xs">
+                      <strong className="text-[#133326]">Analisis Mendalam:</strong> Telaah dinamika pergerakan belanja iklan, pendapatan GMV, serta fluktuasi ROAS harian lintas kanal. Anda dapat beralih antara grafik terpadu dan memeriksa tabel rincian harian hingga per tanggal.
                     </div>
-                  )}
 
-                  {/* ======================================================== */}
-                  {/* TAB 3: DATA HEALTH & INTEGRASI (OPERATIONAL DIAGNOSTIC)    */}
-                  {/* ======================================================== */}
-                  {activeTab === 'health' && (
-                    <div className="space-y-4">
-                      <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3 sm:p-3.5 text-xs text-amber-950 flex items-center gap-2.5">
-                        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
-                        <span>
-                          <strong>Pusat Pemantauan Operasional (PIC & Data Integrator):</strong> Halaman ini memuat status otentikasi API resmi, sesi login Seller Center (kebutuhan OTP), serta kendala Ads Manager Meta CPAS untuk ditindaklanjuti PIC terkait.
-                        </span>
+                    <TrendHighlightsStrip records={fetchResult.records} />
+
+                    <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-stretch mb-4">
+                      <div className="xl:col-span-8">
+                        <PerformanceTrend
+                          records={fetchResult.records}
+                          hideHighlights={true}
+                        />
                       </div>
-
-                      {/* Operational Diagnostic Section */}
-                      <DataHealthSection
-                        records={fetchResult.records}
-                        onSelectRecord={setSelectedRecord}
-                      />
+                      <div className="xl:col-span-4">
+                        <ChannelShareDonut
+                          records={fetchResult.records}
+                          onSelectChannel={setSelectedRecord}
+                        />
+                      </div>
                     </div>
-                  )}
-                </>
-              )}
-            </>
-          )}
-        </main>
 
-        {/* Slide-out Detail Drawer */}
-        <DetailDrawer
-          record={selectedRecord}
-          onClose={() => setSelectedRecord(null)}
-        />
+                    <ChannelTable
+                      records={fetchResult.records}
+                      onSelectRecord={setSelectedRecord}
+                    />
+                  </div>
+                )}
 
-      {/* Footer (COINEST Clean Footer Bar) */}
-      <footer className="border-t border-[#E2EBE0] bg-white/70 px-6 py-4 mt-auto text-xs text-slate-500">
+                {activeTab === 'health' && (
+                  <div className="space-y-4">
+                    <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3 sm:p-3.5 text-xs text-amber-950 flex items-center gap-2.5">
+                      <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" aria-hidden="true" />
+                      <span>
+                        <strong>Pusat Pemantauan Operasional (PIC & Data Integrator):</strong> Halaman ini memuat status otentikasi API resmi, sesi login Seller Center (kebutuhan OTP), serta kendala Ads Manager Meta CPAS untuk ditindaklanjuti PIC terkait.
+                      </span>
+                    </div>
+
+                    <DataHealthSection
+                      records={fetchResult.records}
+                      onSelectRecord={setSelectedRecord}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+          </>
+        )}
+      </main>
+
+      <DetailDrawer
+        record={selectedRecord}
+        onClose={() => setSelectedRecord(null)}
+      />
+
+      <footer className="border-t border-[#E2EBE0] bg-white/80 px-6 py-4 mt-auto text-xs text-slate-600">
         <div className="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="font-bold text-[#133326]">
               Copyright &copy; 2026 ScentPlus
             </span>
             <span className="text-slate-300">&bull;</span>
-            <span>Enterprise Performance Marketing Suite</span>
+            <span>Performance Marketing Suite</span>
           </div>
-          <div className="flex items-center gap-4 text-2xs text-slate-400">
-            <span>Supabase DB ADS Live (PostgreSQL)</span>
+          <div className="flex items-center gap-4 text-2xs text-slate-600">
+            <span>Supabase PostgreSQL Live</span>
             <span>&bull;</span>
             <span>Broad Attribution 7-Day</span>
           </div>

@@ -61,7 +61,6 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
       aria-labelledby="drawer-title"
       className="fixed inset-0 z-50 overflow-hidden"
     >
-      {/* Backdrop */}
       <div
         onClick={onClose}
         className="absolute inset-0 bg-[#133326]/40 backdrop-blur-xs transition-opacity"
@@ -69,72 +68,68 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
 
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
         <div className="w-screen max-w-md bg-white shadow-2xl border-l border-[#E2EBE0] flex flex-col justify-between overflow-y-auto">
-          {/* Drawer Header (Dark Forest Green Theme) */}
-          <div className="p-6 border-b border-[#1E4A38] bg-[#133326] text-white">
+          <div className="p-6 border-b border-[#E2EBE0] bg-[#F8FAF7]">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="text-2xs font-bold uppercase tracking-wider text-[#A7E97F]">
+                <span className="text-xs font-semibold text-emerald-800">
                   {record.channel}
                 </span>
-                <h3
+                <h2
                   id="drawer-title"
-                  className="text-lg font-extrabold text-white mt-0.5"
+                  className="text-lg font-bold text-[#133326] mt-0.5"
                 >
                   {record.adType}
-                </h3>
+                </h2>
               </div>
               <button
                 ref={closeButtonRef}
                 type="button"
                 onClick={onClose}
                 aria-label="Tutup panel rincian"
-                className="p-1.5 text-emerald-200 hover:text-white hover:bg-white/10 rounded-xl transition-colors"
+                className="p-1.5 text-slate-500 hover:text-[#133326] hover:bg-[#EAF2E8] rounded-lg transition-colors"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden="true" />
               </button>
             </div>
 
             <div className="mt-3.5 flex items-center gap-2">
               <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${statusMeta.badgeBg} ${statusMeta.badgeText} ${statusMeta.badgeBorder}`}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-semibold border ${statusMeta.badgeBg} ${statusMeta.badgeText} ${statusMeta.badgeBorder}`}
               >
                 <span
                   className={`w-1.5 h-1.5 rounded-full ${statusMeta.dotColor}`}
                 />
                 {statusMeta.label}
               </span>
-              <span className="text-xs text-emerald-100/75 font-mono">
+              <span className="text-xs text-slate-500 font-mono">
                 ID: {record.id}
               </span>
             </div>
           </div>
 
-          {/* Drawer Body */}
           <div className="p-6 space-y-6 flex-1 text-sm text-slate-700">
-            {/* Metric Overview Grid: Realisasi vs Target */}
             <div>
               <div className="flex items-center justify-between mb-2.5">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#133326]">
+                <h3 className="text-xs font-bold text-[#133326]">
                   Perbandingan Realisasi & Target Metrik
-                </h4>
-                <span className="text-2xs text-slate-400 font-mono">
-                  Sumber: Spreadsheet DB ADS
+                </h3>
+                <span className="text-2xs text-slate-500 font-mono">
+                  Sumber: Database Ads
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 bg-[#F6F9F5] p-3.5 rounded-2xl border border-[#E2EBE0]">
-                {/* Spend */}
+              <div className="grid grid-cols-2 gap-3 bg-[#F8FAF7] p-3.5 rounded-xl border border-[#E2EBE0]">
                 <div className="bg-white p-3.5 rounded-xl border border-[#E2EBE0] flex flex-col justify-between">
-                  <div className="flex items-center justify-between text-2xs font-bold uppercase text-slate-500">
+                  <div className="flex items-center justify-between text-2xs font-semibold text-slate-600">
                     <span>Spend Iklan</span>
                     {record.actualSpend !== null &&
                       record.targetSpend !== null &&
                       record.targetSpend > 0 && (
                         <span
-                          className={`px-1.5 py-0.5 rounded-full text-3xs font-bold ${
+                          className={`px-1.5 py-0.5 rounded-md text-3xs font-semibold border ${
                             record.actualSpend / record.targetSpend > 1.05
-                              ? 'bg-amber-100 text-amber-800'
-                              : 'bg-[#EAF2E8] text-[#133326]'
+                              ? 'bg-amber-50 text-amber-800 border-amber-200'
+                              : 'bg-emerald-50 text-emerald-800 border-emerald-200'
                           }`}
                         >
                           {(
@@ -145,31 +140,30 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
                         </span>
                       )}
                   </div>
-                  <div className="text-base font-extrabold text-[#133326] font-mono tabular-nums mt-1">
+                  <div className="text-base font-bold text-[#133326] font-mono tabular-nums mt-1">
                     {formatCurrencyIDR(record.actualSpend)}
                   </div>
-                  <div className="text-2xs text-slate-500 font-mono mt-1.5 pt-1.5 border-t border-[#ECF2EB] flex items-center justify-between">
-                    <span className="text-slate-400">Target:</span>
-                    <span className="font-bold text-[#133326]">
+                  <div className="text-2xs text-slate-500 font-mono mt-1.5 pt-1.5 border-t border-[#ECF2EB] flex items-center justify-between tabular-nums">
+                    <span className="text-slate-500">Target:</span>
+                    <span className="font-semibold text-[#133326]">
                       {record.targetSpend !== null
                         ? formatCurrencyIDR(record.targetSpend)
-                        : '—'}
+                        : '-'}
                     </span>
                   </div>
                 </div>
 
-                {/* GMV Ads */}
                 <div className="bg-white p-3.5 rounded-xl border border-[#E2EBE0] flex flex-col justify-between">
-                  <div className="flex items-center justify-between text-2xs font-bold uppercase text-slate-500">
+                  <div className="flex items-center justify-between text-2xs font-semibold text-slate-600">
                     <span>GMV Ads</span>
                     {record.actualRevenue !== null &&
                       record.targetRevenue !== null &&
                       record.targetRevenue > 0 && (
                         <span
-                          className={`px-1.5 py-0.5 rounded-full text-3xs font-bold ${
+                          className={`px-1.5 py-0.5 rounded-md text-3xs font-semibold border ${
                             record.actualRevenue / record.targetRevenue >= 1
-                              ? 'bg-[#D7F7C4] text-[#133326]'
-                              : 'bg-[#EAF2E8] text-[#133326]'
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              : 'bg-[#F4F8F3] text-[#133326] border-[#DCE8DA]'
                           }`}
                         >
                           {(
@@ -180,31 +174,30 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
                         </span>
                       )}
                   </div>
-                  <div className="text-base font-extrabold text-[#133326] font-mono tabular-nums mt-1">
+                  <div className="text-base font-bold text-[#133326] font-mono tabular-nums mt-1">
                     {formatCurrencyIDR(record.actualRevenue)}
                   </div>
-                  <div className="text-2xs text-slate-500 font-mono mt-1.5 pt-1.5 border-t border-[#ECF2EB] flex items-center justify-between">
-                    <span className="text-slate-400">Target:</span>
-                    <span className="font-bold text-[#133326]">
+                  <div className="text-2xs text-slate-500 font-mono mt-1.5 pt-1.5 border-t border-[#ECF2EB] flex items-center justify-between tabular-nums">
+                    <span className="text-slate-500">Target:</span>
+                    <span className="font-semibold text-[#133326]">
                       {record.targetRevenue !== null
                         ? formatCurrencyIDR(record.targetRevenue)
-                        : '—'}
+                        : '-'}
                     </span>
                   </div>
                 </div>
 
-                {/* Paid Order */}
                 <div className="bg-white p-3.5 rounded-xl border border-[#E2EBE0] flex flex-col justify-between">
-                  <div className="flex items-center justify-between text-2xs font-bold uppercase text-slate-500">
+                  <div className="flex items-center justify-between text-2xs font-semibold text-slate-600">
                     <span>Paid Order</span>
                     {record.actualOrders !== null &&
                       record.targetOrders !== null &&
                       record.targetOrders > 0 && (
                         <span
-                          className={`px-1.5 py-0.5 rounded-full text-3xs font-bold ${
+                          className={`px-1.5 py-0.5 rounded-md text-3xs font-semibold border ${
                             record.actualOrders / record.targetOrders >= 1
-                              ? 'bg-[#D7F7C4] text-[#133326]'
-                              : 'bg-[#EAF2E8] text-[#133326]'
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              : 'bg-[#F4F8F3] text-[#133326] border-[#DCE8DA]'
                           }`}
                         >
                           {(
@@ -215,33 +208,32 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
                         </span>
                       )}
                   </div>
-                  <div className="text-base font-extrabold text-[#133326] font-mono tabular-nums mt-1">
+                  <div className="text-base font-bold text-[#133326] font-mono tabular-nums mt-1">
                     {formatNumber(record.actualOrders)}
                   </div>
-                  <div className="text-2xs text-slate-500 font-mono mt-1.5 pt-1.5 border-t border-[#ECF2EB] flex items-center justify-between">
-                    <span className="text-slate-400">Target:</span>
-                    <span className="font-bold text-[#133326]">
+                  <div className="text-2xs text-slate-500 font-mono mt-1.5 pt-1.5 border-t border-[#ECF2EB] flex items-center justify-between tabular-nums">
+                    <span className="text-slate-500">Target:</span>
+                    <span className="font-semibold text-[#133326]">
                       {record.targetOrders !== null
                         ? `${formatNumber(record.targetOrders)} order`
-                        : '—'}
+                        : '-'}
                     </span>
                   </div>
                 </div>
 
-                {/* ROAS */}
                 <div className="bg-white p-3.5 rounded-xl border border-[#E2EBE0] flex flex-col justify-between">
-                  <div className="flex items-center justify-between text-2xs font-bold uppercase text-slate-500">
+                  <div className="flex items-center justify-between text-2xs font-semibold text-slate-600">
                     <span>Blended ROAS</span>
                     {record.sourceRoas !== null &&
                       record.targetRevenue !== null &&
                       record.targetSpend !== null &&
                       record.targetSpend > 0 && (
                         <span
-                          className={`px-1.5 py-0.5 rounded-full text-3xs font-bold ${
+                          className={`px-1.5 py-0.5 rounded-md text-3xs font-semibold border ${
                             record.sourceRoas >=
                             record.targetRevenue / record.targetSpend
-                              ? 'bg-[#D7F7C4] text-[#133326]'
-                              : 'bg-[#EAF2E8] text-[#133326]'
+                              ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              : 'bg-[#F4F8F3] text-[#133326] border-[#DCE8DA]'
                           }`}
                         >
                           {record.sourceRoas >=
@@ -251,50 +243,49 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
                         </span>
                       )}
                   </div>
-                  <div className="text-base font-extrabold text-emerald-700 font-mono tabular-nums mt-1">
+                  <div className="text-base font-bold text-emerald-700 font-mono tabular-nums mt-1">
                     {formatRoas(record.sourceRoas)}
                   </div>
-                  <div className="text-2xs text-slate-500 font-mono mt-1.5 pt-1.5 border-t border-[#ECF2EB] flex items-center justify-between">
-                    <span className="text-slate-400">Target:</span>
-                    <span className="font-bold text-[#133326]">
+                  <div className="text-2xs text-slate-500 font-mono mt-1.5 pt-1.5 border-t border-[#ECF2EB] flex items-center justify-between tabular-nums">
+                    <span className="text-slate-500">Target:</span>
+                    <span className="font-semibold text-[#133326]">
                       {record.targetRevenue !== null &&
                       record.targetSpend !== null &&
                       record.targetSpend > 0
                         ? formatRoas(record.targetRevenue / record.targetSpend)
-                        : '—'}
+                        : '-'}
                     </span>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Operational Info */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#133326]">
+              <h3 className="text-xs font-bold text-[#133326]">
                 Informasi Penarikan & Periode
-              </h4>
+              </h3>
 
               <div className="flex items-start gap-2.5">
-                <Clock className="w-4 h-4 text-[#133326] mt-0.5 flex-shrink-0" />
+                <Clock className="w-4 h-4 text-[#133326] mt-0.5 flex-shrink-0" aria-hidden="true" />
                 <div>
                   <div className="text-xs text-slate-500">Waktu Tarik Data</div>
-                  <div className="font-bold text-[#133326]">
+                  <div className="font-semibold text-[#133326] tabular-nums">
                     {formatDateWIB(record.pulledAt)}
                   </div>
                 </div>
               </div>
 
               <div className="flex items-start gap-2.5">
-                <Layers className="w-4 h-4 text-[#133326] mt-0.5 flex-shrink-0" />
+                <Layers className="w-4 h-4 text-[#133326] mt-0.5 flex-shrink-0" aria-hidden="true" />
                 <div>
                   <div className="text-xs text-slate-500">
                     Periode Observasi & Cutoff
                   </div>
-                  <div className="font-bold text-[#133326]">
-                    {record.periodStart || '—'} s/d {record.periodEnd || '—'}
+                  <div className="font-semibold text-[#133326] tabular-nums">
+                    {record.periodStart || '-'} s/d {record.periodEnd || '-'}
                   </div>
                   {record.cutoff && (
-                    <div className="text-xs text-slate-500 mt-0.5">
+                    <div className="text-xs text-slate-500 mt-0.5 tabular-nums">
                       Cutoff: {record.cutoff}
                     </div>
                   )}
@@ -302,57 +293,54 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
               </div>
 
               <div className="flex items-start gap-2.5">
-                <User className="w-4 h-4 text-[#133326] mt-0.5 flex-shrink-0" />
+                <User className="w-4 h-4 text-[#133326] mt-0.5 flex-shrink-0" aria-hidden="true" />
                 <div>
                   <div className="text-xs text-slate-500">
                     PIC Penanggung Jawab
                   </div>
-                  <div className="font-bold text-[#133326]">
+                  <div className="font-semibold text-[#133326]">
                     {record.pic || 'Belum ditugaskan'}
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Sumber Metrik */}
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#133326] mb-1.5 flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5" />
-                Sumber Metrik
-              </h4>
-              <div className="p-3.5 bg-[#F6F9F5] rounded-xl border border-[#E2EBE0] text-xs text-[#133326] leading-relaxed font-mono">
+              <h3 className="text-xs font-bold text-[#133326] mb-1.5 flex items-center gap-1.5">
+                <FileText className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Sumber Metrik</span>
+              </h3>
+              <div className="p-3.5 bg-[#F8FAF7] rounded-xl border border-[#E2EBE0] text-xs text-[#133326] leading-relaxed font-mono">
                 {record.metricSource || 'Sumber belum tercatat'}
               </div>
             </div>
 
-            {/* Kendala / Catatan */}
             <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-[#133326] mb-1.5 flex items-center gap-1.5">
+              <h3 className="text-xs font-bold text-[#133326] mb-1.5 flex items-center gap-1.5">
                 {record.status === 'verified' ? (
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" aria-hidden="true" />
                 ) : (
-                  <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+                  <AlertTriangle className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
                 )}
-                Kendala / Catatan Operasional
-              </h4>
-              <div className="p-3.5 bg-[#EAF2E8]/70 rounded-xl border border-[#DCE8DA] text-xs text-[#133326] leading-relaxed">
+                <span>Kendala / Catatan Operasional</span>
+              </h3>
+              <div className="p-3.5 bg-[#F4F8F3] rounded-xl border border-[#DCE8DA] text-xs text-[#133326] leading-relaxed">
                 {record.issueNotes || 'Tidak ada catatan atau kendala tercatat.'}
               </div>
             </div>
 
-            {/* Internal Evidence */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-[#133326]">
-                  Internal Evidence
-                </h4>
-                <span className="text-2xs bg-[#EAF2E8] text-[#133326] px-2.5 py-0.5 rounded-full font-mono font-bold">
+                <h3 className="text-xs font-bold text-[#133326]">
+                  Bukti & Log Internal
+                </h3>
+                <span className="text-2xs bg-[#F4F8F3] text-[#133326] border border-[#DCE8DA] px-2 py-0.5 rounded-md font-mono font-semibold">
                   ScentPlus Internal
                 </span>
               </div>
 
               {record.evidenceUrl ? (
-                <div className="p-3.5 bg-[#F6F9F5] rounded-xl border border-[#E2EBE0] text-xs break-all">
+                <div className="p-3.5 bg-[#F8FAF7] rounded-xl border border-[#E2EBE0] text-xs break-all">
                   <div className="text-slate-500 mb-1">Bukti Log / Tautan:</div>
                   <div className="font-mono text-[#133326] select-all">
                     {record.evidenceUrl.startsWith('http') ? (
@@ -360,10 +348,10 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
                         href={record.evidenceUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-emerald-700 font-bold hover:underline inline-flex items-center gap-1"
+                        className="text-emerald-700 font-semibold hover:underline inline-flex items-center gap-1"
                       >
                         <span>Buka Tautan Bukti</span>
-                        <ExternalLink className="w-3 h-3" />
+                        <ExternalLink className="w-3 h-3" aria-hidden="true" />
                       </a>
                     ) : (
                       <span>{record.evidenceUrl}</span>
@@ -371,21 +359,20 @@ export const DetailDrawer: React.FC<DetailDrawerProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="p-3.5 bg-[#F6F9F5] rounded-xl border border-[#E2EBE0] text-xs text-slate-400 italic">
+                <div className="p-3.5 bg-[#F8FAF7] rounded-xl border border-[#E2EBE0] text-xs text-slate-500">
                   Tidak ada tautan atau bukti log publik yang disertakan.
                 </div>
               )}
             </div>
           </div>
 
-          {/* Drawer Footer */}
-          <div className="p-4 border-t border-[#E2EBE0] bg-[#F6F9F5] flex justify-end">
+          <div className="p-4 border-t border-[#E2EBE0] bg-[#F8FAF7] flex justify-end">
             <button
               type="button"
               onClick={onClose}
-              className="px-5 py-2 text-xs font-bold text-white bg-[#133326] hover:bg-[#1E4A38] rounded-full transition-colors"
+              className="px-4 py-2 text-xs font-semibold text-white bg-[#133326] hover:bg-[#1E4A38] rounded-lg transition-colors"
             >
-              Tutup
+              Tutup Panel
             </button>
           </div>
         </div>
