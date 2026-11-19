@@ -387,13 +387,17 @@ export const CampaignAnalysisSection: React.FC<CampaignAnalysisSectionProps> = (
                   { id: 'all', label: `Semua (${diagnostics.totalCampaigns})` },
                   { id: 'winning', label: `Winning (${diagnostics.winningCount})` },
                   { id: 'scaling', label: `Scale-Up (${diagnostics.scalingCount})` },
+                  { id: 'neutral', label: `Stabil (${diagnostics.neutralCount})` },
                   { id: 'burning', label: `Boros (${diagnostics.burningCount})` },
                 ] as Array<{ id: 'all' | CampaignTier; label: string }>
               ).map((t) => (
                 <button
                   key={t.id}
                   type="button"
-                  onClick={() => setTierFilter(t.id)}
+                  onClick={() => {
+                    setTierFilter(t.id);
+                    setShowAll(false);
+                  }}
                   className={`px-2.5 py-1 text-2xs font-semibold rounded-md transition-colors whitespace-nowrap ${
                     tierFilter === t.id
                       ? 'bg-white text-[#133326] shadow-2xs border border-[#DCE8DA]'

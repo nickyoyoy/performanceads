@@ -133,5 +133,8 @@ describe('Campaign Diagnostics Engine', () => {
     expect(res.topScaleCandidate?.campaignId).toBe('META-SCALE');
     expect(res.topBurner?.campaignId).toBe('TTK-FATIGUE');
     expect(res.burningSpendTotal).toBe(11_000_000);
+    expect(
+      res.winningCount + res.scalingCount + res.neutralCount + res.burningCount
+    ).toBe(res.totalCampaigns);
   });
 });

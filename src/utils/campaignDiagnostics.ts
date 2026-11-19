@@ -46,6 +46,7 @@ export interface CampaignPortfolioDiagnostics {
   campaigns: CampaignDiagnosticItem[];
   winningCount: number;
   scalingCount: number;
+  neutralCount: number;
   burningCount: number;
   burningSpendTotal: number;
   topWinner: CampaignDiagnosticItem | null;
@@ -75,6 +76,7 @@ export function analyzeCampaignDiagnostics(
       campaigns: [],
       winningCount: 0,
       scalingCount: 0,
+      neutralCount: 0,
       burningCount: 0,
       burningSpendTotal: 0,
       topWinner: null,
@@ -301,6 +303,7 @@ export function analyzeCampaignDiagnostics(
 
   const winningList = campaigns.filter((c) => c.tier === 'winning');
   const scalingList = campaigns.filter((c) => c.tier === 'scaling');
+  const neutralList = campaigns.filter((c) => c.tier === 'neutral');
   const burningList = campaigns.filter((c) => c.tier === 'burning');
 
   const topWinner =
@@ -329,6 +332,7 @@ export function analyzeCampaignDiagnostics(
     campaigns,
     winningCount: winningList.length,
     scalingCount: scalingList.length,
+    neutralCount: neutralList.length,
     burningCount: burningList.length,
     burningSpendTotal,
     topWinner,
