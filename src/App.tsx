@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { SupabaseAdsDataSource } from './services/SupabaseAdsDataSource';
-import { AdsDailyRecord, AdsFilters, DatePreset } from './types/ads';
+import { SupabaseCampaignDataSource } from './services/SupabaseCampaignDataSource';
+import { AdsDailyRecord, AdsFilters, DatePreset, CampaignFetchResult } from './types/ads';
 import { AdsFetchResult } from './services/AdsDataSource';
 import { calculateKpiMetrics } from './utils/kpiCalculations';
 import { Header } from './components/Header';
@@ -21,6 +22,7 @@ import { AlertTriangle } from 'lucide-react';
 export type MainTab = 'overview' | 'analytics' | 'analytic' | 'health';
 
 const adsDataSource = new SupabaseAdsDataSource();
+const campaignDataSource = new SupabaseCampaignDataSource();
 
 export const App: React.FC = () => {
   const [activeTab, setActiveTab] = useState<MainTab>('overview');
@@ -38,6 +40,8 @@ export const App: React.FC = () => {
   });
 
   const [fetchResult, setFetchResult] = useState<AdsFetchResult | null>(null);
+  const [campaignResult, setCampaignResult] = useState<CampaignFetchResult | null>(null);
+  const [campaignLoading, setCampaignLoading] = useState<boolean>(true);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -68,11 +72,36 @@ export const App: React.FC = () => {
       } else {
         setIsLoading(true);
       }
+      setCampaignLoading(true);
       setError(null);
 
       try {
         const result = await adsDataSource.getDailyPerformance(filters);
         setFetchResult(result);
+
+        // Compute active date bounds from filtered ads records so campaign_daily stays in sync
+        const activeDates = result.records
+          .map((r) => r.reportDate)
+          .filter(Boolean)
+          .sort();
+        const dateBounds =
+          filters.datePreset === 'all'
+            ? undefined
+            : activeDates.length > 0
+            ? {
+                startDate: activeDates[0],
+                endDate: activeDates[activeDates.length - 1],
+              }
+            : {
+                startDate: filters.startDate,
+                endDate: filters.endDate,
+              };
+
+        const campRes = await campaignDataSource.getCampaignDaily(
+          filters,
+          dateBounds
+        );
+        setCampaignResult(campRes);
       } catch (err: unknown) {
         const msg =
           err instanceof Error
@@ -81,6 +110,7 @@ export const App: React.FC = () => {
         setError(msg);
       } finally {
         setIsLoading(false);
+        setCampaignLoading(false);
         setIsRefreshing(false);
       }
     },
@@ -253,6 +283,8 @@ export const App: React.FC = () => {
                   <AnalyticSection
                     records={fetchResult.records}
                     activeDateRangeText={activeDateRangeText}
+                    campaignResult={campaignResult}
+                    campaignLoading={campaignLoading}
                   />
                 )}
 

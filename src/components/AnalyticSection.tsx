@@ -1,9 +1,10 @@
 import React, { useMemo, useState, useEffect } from 'react';
-import { AdsDailyRecord } from '../types/ads';
+import { AdsDailyRecord, CampaignFetchResult } from '../types/ads';
 import {
   analyzePerformanceDiagnostics,
   DailyDiagnosticPoint,
 } from '../utils/trendDiagnostics';
+import { CampaignAnalysisSection } from './CampaignAnalysisSection';
 import {
   formatCurrencyIDR,
   formatNumber,
@@ -27,6 +28,8 @@ import {
 interface AnalyticSectionProps {
   records: AdsDailyRecord[];
   activeDateRangeText: string;
+  campaignResult?: CampaignFetchResult | null;
+  campaignLoading?: boolean;
 }
 
 type DiagnosticMetric = 'revenue' | 'roas' | 'spend' | 'orders' | 'aov' | 'cpo';
@@ -68,6 +71,8 @@ function formatSignedRoas(val: number | null): string {
 export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
   records,
   activeDateRangeText,
+  campaignResult = null,
+  campaignLoading = false,
 }) => {
   const diagnostics = useMemo(
     () => analyzePerformanceDiagnostics(records),
@@ -97,24 +102,32 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
 
   if (!diagnostics.hasEnoughData || !diagnostics.periodComparison) {
     return (
-      <section
-        aria-label="Analisa Penyebab Pergerakan Grafik"
-        className="bg-white rounded-2xl border border-[#E2EBE0] p-8 sm:p-10 text-center shadow-card"
-      >
-        <div className="w-11 h-11 rounded-xl bg-[#EAF2E8] text-[#133326] flex items-center justify-center mx-auto mb-3">
-          <BarChart3 className="w-5 h-5" aria-hidden="true" />
-        </div>
-        <h2 className="text-base font-bold text-[#133326]">
-          Analisa Penyebab Membutuhkan Minimal 2 Hari Data
-        </h2>
-        <p className="text-xs text-slate-600 mt-1.5 max-w-md mx-auto leading-relaxed">
-          Filter periode saat ini ({activeDateRangeText}) hanya mencakup{' '}
-          <strong>{diagnostics.totalDays} hari</strong>. Pilih rentang minimal{' '}
-          <strong>7 Hari Terakhir</strong> atau <strong>30 Hari Terakhir</strong>{' '}
-          pada filter Periode di atas untuk menganalisa faktor penyebab kenaikan
-          dan penurunan grafik.
-        </p>
-      </section>
+      <div className="space-y-4">
+        <section
+          aria-label="Analisa Penyebab Pergerakan Grafik"
+          className="bg-white rounded-2xl border border-[#E2EBE0] p-8 sm:p-10 text-center shadow-card"
+        >
+          <div className="w-11 h-11 rounded-xl bg-[#EAF2E8] text-[#133326] flex items-center justify-center mx-auto mb-3">
+            <BarChart3 className="w-5 h-5" aria-hidden="true" />
+          </div>
+          <h2 className="text-base font-bold text-[#133326]">
+            Analisa Penyebab Membutuhkan Minimal 2 Hari Data
+          </h2>
+          <p className="text-xs text-slate-600 mt-1.5 max-w-md mx-auto leading-relaxed">
+            Filter periode saat ini ({activeDateRangeText}) hanya mencakup{' '}
+            <strong>{diagnostics.totalDays} hari</strong>. Pilih rentang minimal{' '}
+            <strong>7 Hari Terakhir</strong> atau <strong>30 Hari Terakhir</strong>{' '}
+            pada filter Periode di atas untuk menganalisa faktor penyebab kenaikan
+            dan penurunan grafik.
+          </p>
+        </section>
+
+        <CampaignAnalysisSection
+          campaignResult={campaignResult}
+          isLoading={campaignLoading}
+          activeDateRangeText={activeDateRangeText}
+        />
+      </div>
     );
   }
 
@@ -1380,6 +1393,13 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
           </div>
         </section>
       </div>
+
+      {/* 4. Campaign-Level Performance & Diagnostics (from Supabase campaign_daily) */}
+      <CampaignAnalysisSection
+        campaignResult={campaignResult}
+        isLoading={campaignLoading}
+        activeDateRangeText={activeDateRangeText}
+      />
     </div>
   );
 };

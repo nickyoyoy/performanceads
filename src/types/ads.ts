@@ -113,3 +113,30 @@ export interface DataSourceResult {
   lastFetchedAt: string;
   rawRowCount: number;
 }
+
+export interface CampaignDailyRecord {
+  id: string;
+  reportDate: string;
+  platform: string;
+  campaignId: string;
+  campaignName: string;
+  objective: string | null;
+  spend: number;
+  gmv: number;
+  roas: number;
+  impressions: number;
+  clicks: number;
+  ctr: number;
+  cpc: number;
+  statusData: string | null;
+  evidenceUrl: string | null;
+  pulledAt: string | null;
+}
+
+export interface CampaignFetchResult {
+  records: CampaignDailyRecord[];
+  allRecords: CampaignDailyRecord[];
+  totalRowCount: number;
+  isConnected: boolean;
+  errorMessage?: string;
+}
