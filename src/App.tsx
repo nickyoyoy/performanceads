@@ -13,11 +13,12 @@ import { ChannelShareDonut } from './components/ChannelShareDonut';
 import { ChannelTable } from './components/ChannelTable';
 import { DetailDrawer } from './components/DetailDrawer';
 import { DataHealthSection } from './components/DataHealthSection';
+import { AnalyticSection } from './components/AnalyticSection';
 import { LoadingView, ErrorView, EmptyFilterView } from './components/StateViews';
 import { formatDateWIB } from './utils/formatters';
 import { AlertTriangle } from 'lucide-react';
 
-export type MainTab = 'overview' | 'analytics' | 'health';
+export type MainTab = 'overview' | 'analytics' | 'analytic' | 'health';
 
 const adsDataSource = new SupabaseAdsDataSource();
 
@@ -246,6 +247,13 @@ export const App: React.FC = () => {
                       onSelectRecord={setSelectedRecord}
                     />
                   </div>
+                )}
+
+                {activeTab === 'analytic' && (
+                  <AnalyticSection
+                    records={fetchResult.records}
+                    activeDateRangeText={activeDateRangeText}
+                  />
                 )}
 
                 {activeTab === 'health' && (

@@ -5,12 +5,13 @@ import {
   RotateCcw,
   LayoutDashboard,
   TrendingUp,
+  BarChart3,
   Activity,
 } from 'lucide-react';
 import { formatDateWIB } from '../utils/formatters';
 import { DateRangePicker } from './DateRangePicker';
 
-export type MainTab = 'overview' | 'analytics' | 'health';
+export type MainTab = 'overview' | 'analytics' | 'analytic' | 'health';
 
 interface HeaderProps {
   filters: AdsFilters;
@@ -117,16 +118,16 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        <div className="pt-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="pt-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
           <nav
             aria-label="Navigasi Bagian Dashboard"
             className="flex items-center overflow-x-auto sm:overflow-visible no-scrollbar shrink-0"
           >
-            <div className="inline-flex items-center gap-1 bg-[#EEF3ED] p-1 rounded-lg border border-[#DCE8DA]">
+            <div className="inline-flex items-center gap-0.5 bg-[#EEF3ED] p-1 rounded-lg border border-[#DCE8DA]">
               <button
                 type="button"
                 onClick={() => onTabChange('overview')}
-                className={`group inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 ${
+                className={`group inline-flex items-center gap-1.5 px-2.5 2xl:px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 ${
                   activeTab === 'overview'
                     ? 'bg-white text-[#133326] shadow-2xs border border-[#DCE8DA]'
                     : 'text-slate-600 hover:text-[#133326] hover:bg-white/60 border border-transparent'
@@ -144,7 +145,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => onTabChange('analytics')}
-                className={`group inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 ${
+                className={`group inline-flex items-center gap-1.5 px-2.5 2xl:px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 ${
                   activeTab === 'analytics'
                     ? 'bg-white text-[#133326] shadow-2xs border border-[#DCE8DA]'
                     : 'text-slate-600 hover:text-[#133326] hover:bg-white/60 border border-transparent'
@@ -161,8 +162,26 @@ export const Header: React.FC<HeaderProps> = ({
 
               <button
                 type="button"
+                onClick={() => onTabChange('analytic')}
+                className={`group inline-flex items-center gap-1.5 px-2.5 2xl:px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 ${
+                  activeTab === 'analytic'
+                    ? 'bg-white text-[#133326] shadow-2xs border border-[#DCE8DA]'
+                    : 'text-slate-600 hover:text-[#133326] hover:bg-white/60 border border-transparent'
+                }`}
+              >
+                <BarChart3
+                  aria-hidden="true"
+                  className={`w-3.5 h-3.5 shrink-0 transition-colors ${
+                    activeTab === 'analytic' ? 'text-[#133326]' : 'text-slate-500 group-hover:text-slate-700'
+                  }`}
+                />
+                <span>Analytic</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => onTabChange('health')}
-                className={`group inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 ${
+                className={`group inline-flex items-center gap-1.5 px-2.5 2xl:px-3.5 py-1.5 text-xs font-semibold rounded-md transition-colors duration-150 whitespace-nowrap shrink-0 ${
                   activeTab === 'health'
                     ? 'bg-white text-[#133326] shadow-2xs border border-[#DCE8DA]'
                     : 'text-slate-600 hover:text-[#133326] hover:bg-white/60 border border-transparent'
@@ -184,7 +203,7 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </nav>
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5 lg:justify-end">
+          <div className="flex flex-wrap items-center gap-2 lg:justify-end">
             <div className="flex items-center gap-1.5 text-xs shrink-0">
               <span className="text-2xs font-bold uppercase tracking-wider text-slate-600 whitespace-nowrap">
                 Periode:

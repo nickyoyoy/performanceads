@@ -46,9 +46,6 @@ async function run() {
     const page = await context.newPage();
     await page.goto(serverUrl, { waitUntil: 'networkidle' });
     await page.waitForTimeout(1000);
-    const helpBtn = page.locator('button[aria-label="Informasi untuk Paid Orders"]');
-    await helpBtn.hover();
-    await page.waitForTimeout(300);
     await saveScreenshot(page, 'desktop-1920x1080.png', { fullPage: true });
     await context.close();
   }
@@ -82,7 +79,32 @@ async function run() {
     await context.close();
   }
 
-  // 3. Tab 3: Data Health & Integrasi
+  // 2b. Tab 3: Analytic (Root-Cause & Trend Diagnostics)
+  {
+    console.log('Capturing Tab 3: Analytic...');
+    const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+    const page = await context.newPage();
+    await page.goto(serverUrl, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(1000);
+    const analyticTab = page.locator('nav button:has-text("Analytic")');
+    await analyticTab.click();
+    await page.waitForTimeout(600);
+    await saveScreenshot(page, 'tab-analytic.png', { fullPage: true });
+    await saveScreenshot(page, 'tab-analytic-laptop.png', { fullPage: false });
+
+    // Test interactive ROAS metric switch & clicking a drop card
+    const roasMetricBtn = page.locator('section[aria-label="Grafik Pergerakan dan Titik Anomali Harian"] button:has-text("ROAS")');
+    await roasMetricBtn.click();
+    await page.waitForTimeout(300);
+    const firstDropBtn = page.locator('section[aria-label="Daftar Hari Lonjakan dan Penurunan Terbesar"] button').last();
+    if (await firstDropBtn.count()) {
+      await firstDropBtn.click();
+      await page.waitForTimeout(300);
+    }
+    await context.close();
+  }
+
+  // 3. Tab 4: Data Health & Integrasi
   {
     console.log('Capturing Tab 3: Data Health & Integrasi...');
     const context = await browser.newContext({ viewport: { width: 1366, height: 768 } });
