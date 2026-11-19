@@ -170,4 +170,58 @@ describe('Performance Trend Diagnostics Engine', () => {
     expect(shopee?.role).toBe('drag');
     expect(shopee?.avgRevenueDelta).toBe(-16_000_000);
   });
+
+  it('decomposes daily GMV delta exactly into ordersEffectRp + aovEffectRp', () => {
+    const records: AdsDailyRecord[] = [
+      makeRecord({
+        reportDate: '2026-11-01',
+        actualSpend: 10_000_000,
+        actualRevenue: 100_000_000, // 500 orders @ AOV Rp200.000
+        actualOrders: 500,
+      }),
+      makeRecord({
+        reportDate: '2026-11-02',
+        actualSpend: 12_000_000,
+        actualRevenue: 156_000_000, // 650 orders (+150) @ AOV Rp240.000 (+Rp40.000)
+        actualOrders: 650,
+      }),
+    ];
+
+    const res = analyzePerformanceDiagnostics(records);
+    const day2 = res.dailyPoints[1];
+    // Total delta = 156M - 100M = +56M
+    expect(day2.revenueDelta).toBe(56_000_000);
+    // Orders effect = (650 - 500) * 200.000 = +30M
+    expect(day2.ordersEffectRp).toBeCloseTo(30_000_000, 1);
+    // AOV effect = 650 * (240.000 - 200.000) = +26M
+    expect(day2.aovEffectRp).toBeCloseTo(26_000_000, 1);
+    expect((day2.ordersEffectRp ?? 0) + (day2.aovEffectRp ?? 0)).toBeCloseTo(
+      day2.revenueDelta ?? 0,
+      1
+    );
+  });
+
+  it('identifies AOV basket size drop when order volume remains constant but customer buys cheaper products', () => {
+    const records: AdsDailyRecord[] = [
+      makeRecord({
+        reportDate: '2026-11-01',
+        actualSpend: 10_000_000,
+        actualRevenue: 100_000_000, // 500 orders @ AOV Rp200.000
+        actualOrders: 500,
+      }),
+      makeRecord({
+        reportDate: '2026-11-02',
+        actualSpend: 10_000_000,
+        actualRevenue: 75_000_000, // 500 orders (same orders) @ AOV Rp150.000 (-Rp50.000)
+        actualOrders: 500,
+      }),
+    ];
+
+    const res = analyzePerformanceDiagnostics(records);
+    const day2 = res.dailyPoints[1];
+    expect(day2.revenueDelta).toBe(-25_000_000);
+    expect(day2.ordersEffectRp).toBe(0);
+    expect(day2.aovEffectRp).toBe(-25_000_000);
+    expect(day2.commerceDriverCategory).toBe('aov_basket');
+  });
 });

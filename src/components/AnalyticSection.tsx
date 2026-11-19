@@ -29,7 +29,7 @@ interface AnalyticSectionProps {
   activeDateRangeText: string;
 }
 
-type DiagnosticMetric = 'revenue' | 'roas' | 'spend' | 'orders';
+type DiagnosticMetric = 'revenue' | 'roas' | 'spend' | 'orders' | 'aov' | 'cpo';
 
 function formatSignedRp(val: number | null): string {
   if (val === null || isNaN(val)) return '-';
@@ -79,6 +79,8 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
     diagnostics.defaultFocusDate
   );
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
+  const [decompTab, setDecompTab] = useState<'marketing' | 'commerce'>('marketing');
+  const [dailyDecompTab, setDailyDecompTab] = useState<'marketing' | 'commerce'>('marketing');
 
   useEffect(() => {
     if (!diagnostics.hasEnoughData) {
@@ -151,12 +153,22 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
         return pt.roas;
       case 'orders':
         return pt.orders;
+      case 'aov':
+        return pt.aov;
+      case 'cpo':
+        return pt.cpo;
     }
   };
 
   const maxMetricVal = Math.max(
     ...dailyPoints.map(getMetricValue),
-    metric === 'roas' ? 10 : metric === 'orders' ? 50 : 1_000_000
+    metric === 'roas'
+      ? 10
+      : metric === 'orders'
+      ? 50
+      : metric === 'aov' || metric === 'cpo'
+      ? 50_000
+      : 1_000_000
   );
   const yMax = maxMetricVal * 1.12;
   const yTicks = [0, yMax * 0.25, yMax * 0.5, yMax * 0.75, yMax];
@@ -164,6 +176,11 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
   const formatYTick = (val: number) => {
     if (metric === 'roas') return `${val.toFixed(1)}x`;
     if (metric === 'orders') return formatNumber(Math.round(val));
+    if (metric === 'aov' || metric === 'cpo') {
+      if (val >= 1_000_000) return `Rp${(val / 1_000_000).toFixed(1)} Jt`;
+      if (val >= 1_000) return `Rp${Math.round(val / 1_000)}rb`;
+      return `Rp${Math.round(val)}`;
+    }
     if (val >= 1_000_000_000) return `Rp${(val / 1_000_000_000).toFixed(1)} M`;
     if (val >= 1_000_000) return `Rp${(val / 1_000_000).toFixed(0)} Jt`;
     if (val === 0) return 'Rp0';
@@ -207,6 +224,15 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
       : 50;
   const efficiencyWeightPct = 100 - spendWeightPct;
 
+  const periodCommerceTotalAbs =
+    Math.abs(periodComparison.ordersEffectRp) +
+    Math.abs(periodComparison.aovEffectRp);
+  const ordersWeightPct =
+    periodCommerceTotalAbs > 0
+      ? (Math.abs(periodComparison.ordersEffectRp) / periodCommerceTotalAbs) * 100
+      : 50;
+  const aovWeightPct = 100 - ordersWeightPct;
+
   const selectedDayDriverAbs =
     Math.abs(selectedPoint.spendEffectRp ?? 0) +
     Math.abs(selectedPoint.efficiencyEffectRp ?? 0);
@@ -215,6 +241,15 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
       ? (Math.abs(selectedPoint.spendEffectRp ?? 0) / selectedDayDriverAbs) * 100
       : 50;
   const selectedEffBarPct = 100 - selectedSpendBarPct;
+
+  const selectedDayCommerceAbs =
+    Math.abs(selectedPoint.ordersEffectRp ?? 0) +
+    Math.abs(selectedPoint.aovEffectRp ?? 0);
+  const selectedOrdersBarPct =
+    selectedDayCommerceAbs > 0
+      ? (Math.abs(selectedPoint.ordersEffectRp ?? 0) / selectedDayCommerceAbs) * 100
+      : 50;
+  const selectedAovBarPct = 100 - selectedOrdersBarPct;
 
   const activeHoverCoord = hoveredIndex !== null ? coords[hoveredIndex] : null;
 
@@ -269,78 +304,160 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
             </p>
           </div>
 
-          {/* Driver Decomposition Box */}
-          <div className="w-full lg:w-[340px] shrink-0 bg-[#F8FAF7] border border-[#E2EBE0] rounded-xl p-3">
-            <div className="flex items-center justify-between text-2xs font-semibold text-[#133326] mb-2">
-              <span>Dekomposisi Penyebab GMV / Hari</span>
-              <span className="font-mono tabular-nums">
-                {formatCompactSignedRp(periodComparison.avgRevenueDelta)}
+          {/* Driver Decomposition Box with 2 Analysis Pillars */}
+          <div className="w-full lg:w-[380px] shrink-0 bg-[#F8FAF7] border border-[#E2EBE0] rounded-xl p-3">
+            <div className="flex items-center justify-between text-2xs font-semibold text-[#133326] mb-2.5">
+              <div className="inline-flex items-center rounded-lg border border-[#DCE8DA] p-0.5 bg-[#EEF3ED] gap-0.5">
+                <button
+                  type="button"
+                  onClick={() => setDecompTab('marketing')}
+                  className={`px-2 py-0.5 text-3xs font-semibold rounded-md transition-colors ${
+                    decompTab === 'marketing'
+                      ? 'bg-white text-[#133326] shadow-2xs border border-[#DCE8DA]'
+                      : 'text-slate-600 hover:text-[#133326]'
+                  }`}
+                >
+                  Pilar Iklan
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDecompTab('commerce')}
+                  className={`px-2 py-0.5 text-3xs font-semibold rounded-md transition-colors ${
+                    decompTab === 'commerce'
+                      ? 'bg-white text-[#133326] shadow-2xs border border-[#DCE8DA]'
+                      : 'text-slate-600 hover:text-[#133326]'
+                  }`}
+                >
+                  Pilar Pembeli & AOV
+                </button>
+              </div>
+              <span className="font-mono text-3xs tabular-nums text-slate-600">
+                Delta: {formatCompactSignedRp(periodComparison.avgRevenueDelta)}
               </span>
             </div>
-            <div className="space-y-2 text-3xs">
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-slate-600 font-medium">
-                    Faktor Skala Spend (Budget)
-                  </span>
-                  <span
-                    className={`font-mono font-semibold tabular-nums ${
-                      periodComparison.spendEffectRp >= 0
-                        ? 'text-emerald-800'
-                        : 'text-rose-700'
-                    }`}
-                  >
-                    {formatCompactSignedRp(periodComparison.spendEffectRp)}/hr
-                  </span>
-                </div>
-                <div className="w-full h-1.5 bg-[#E2EBE0] rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${
-                      periodComparison.spendEffectRp >= 0
-                        ? 'bg-[#133326]'
-                        : 'bg-rose-600'
-                    }`}
-                    style={{ width: `${Math.max(6, spendWeightPct)}%` }}
-                  />
-                </div>
-              </div>
 
-              <div>
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-slate-600 font-medium">
-                    Faktor Efisiensi ROAS (Konversi)
-                  </span>
-                  <span
-                    className={`font-mono font-semibold tabular-nums ${
-                      periodComparison.efficiencyEffectRp >= 0
-                        ? 'text-emerald-800'
-                        : 'text-rose-700'
-                    }`}
-                  >
-                    {formatCompactSignedRp(periodComparison.efficiencyEffectRp)}/hr
-                  </span>
+            {decompTab === 'marketing' ? (
+              <div className="space-y-2 text-3xs">
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-slate-600 font-medium">
+                      Faktor Skala Spend (Budget)
+                    </span>
+                    <span
+                      className={`font-mono font-semibold tabular-nums ${
+                        periodComparison.spendEffectRp >= 0
+                          ? 'text-emerald-800'
+                          : 'text-rose-700'
+                      }`}
+                    >
+                      {formatCompactSignedRp(periodComparison.spendEffectRp)}/hr
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 bg-[#E2EBE0] rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${
+                        periodComparison.spendEffectRp >= 0
+                          ? 'bg-[#133326]'
+                          : 'bg-rose-600'
+                      }`}
+                      style={{ width: `${Math.max(6, spendWeightPct)}%` }}
+                    />
+                  </div>
                 </div>
-                <div className="w-full h-1.5 bg-[#E2EBE0] rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full ${
-                      periodComparison.efficiencyEffectRp >= 0
-                        ? 'bg-[#2D6A4F]'
-                        : 'bg-amber-600'
-                    }`}
-                    style={{ width: `${Math.max(6, efficiencyWeightPct)}%` }}
-                  />
+
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-slate-600 font-medium">
+                      Faktor Efisiensi ROAS (Konversi)
+                    </span>
+                    <span
+                      className={`font-mono font-semibold tabular-nums ${
+                        periodComparison.efficiencyEffectRp >= 0
+                          ? 'text-emerald-800'
+                          : 'text-rose-700'
+                      }`}
+                    >
+                      {formatCompactSignedRp(periodComparison.efficiencyEffectRp)}/hr
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 bg-[#E2EBE0] rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${
+                        periodComparison.efficiencyEffectRp >= 0
+                          ? 'bg-[#2D6A4F]'
+                          : 'bg-amber-600'
+                      }`}
+                      style={{ width: `${Math.max(6, efficiencyWeightPct)}%` }}
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
+            ) : (
+              <div className="space-y-2 text-3xs">
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-slate-600 font-medium">
+                      Faktor Volume Pembeli (Orders)
+                    </span>
+                    <span
+                      className={`font-mono font-semibold tabular-nums ${
+                        periodComparison.ordersEffectRp >= 0
+                          ? 'text-emerald-800'
+                          : 'text-rose-700'
+                      }`}
+                    >
+                      {formatCompactSignedRp(periodComparison.ordersEffectRp)}/hr
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 bg-[#E2EBE0] rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${
+                        periodComparison.ordersEffectRp >= 0
+                          ? 'bg-[#133326]'
+                          : 'bg-rose-600'
+                      }`}
+                      style={{ width: `${Math.max(6, ordersWeightPct)}%` }}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-slate-600 font-medium">
+                      Faktor Nilai Keranjang (AOV)
+                    </span>
+                    <span
+                      className={`font-mono font-semibold tabular-nums ${
+                        periodComparison.aovEffectRp >= 0
+                          ? 'text-emerald-800'
+                          : 'text-rose-700'
+                      }`}
+                    >
+                      {formatCompactSignedRp(periodComparison.aovEffectRp)}/hr
+                    </span>
+                  </div>
+                  <div className="w-full h-1.5 bg-[#E2EBE0] rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${
+                        periodComparison.aovEffectRp >= 0
+                          ? 'bg-[#2D6A4F]'
+                          : 'bg-amber-600'
+                      }`}
+                      style={{ width: `${Math.max(6, aovWeightPct)}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
-        {/* 4 Period-Split Metric Deltas */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-4">
+        {/* 6 Period-Split Metric Deltas */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 pt-4">
           <div className="bg-[#F8FAF7] border border-[#E2EBE0] rounded-xl p-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-2xs font-semibold text-slate-600">
-                Rata-rata GMV / Hari
+                GMV / Hari
               </span>
               <span
                 className={`px-1.5 py-0.5 rounded-md text-3xs font-semibold border font-mono tabular-nums ${
@@ -356,24 +473,7 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
               {formatCurrencyIDR(Math.round(periodComparison.lateAvgRevenue))}
             </div>
             <div className="text-3xs text-slate-500 mt-0.5 font-mono tabular-nums">
-              Paruh Awal: {formatCurrencyIDR(Math.round(periodComparison.earlyAvgRevenue))}
-            </div>
-          </div>
-
-          <div className="bg-[#F8FAF7] border border-[#E2EBE0] rounded-xl p-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-2xs font-semibold text-slate-600">
-                Rata-rata Spend / Hari
-              </span>
-              <span className="px-1.5 py-0.5 rounded-md text-3xs font-semibold border bg-white text-[#133326] border-[#DCE8DA] font-mono tabular-nums">
-                {formatSignedPct(periodComparison.avgSpendDeltaPct)}
-              </span>
-            </div>
-            <div className="text-base font-bold text-[#133326] font-mono tabular-nums mt-1">
-              {formatCurrencyIDR(Math.round(periodComparison.lateAvgSpend))}
-            </div>
-            <div className="text-3xs text-slate-500 mt-0.5 font-mono tabular-nums">
-              Paruh Awal: {formatCurrencyIDR(Math.round(periodComparison.earlyAvgSpend))}
+              Awal: {formatCurrencyIDR(Math.round(periodComparison.earlyAvgRevenue))}
             </div>
           </div>
 
@@ -396,14 +496,60 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
               {formatRoas(periodComparison.lateRoas)}
             </div>
             <div className="text-3xs text-slate-500 mt-0.5 font-mono tabular-nums">
-              Paruh Awal: {formatRoas(periodComparison.earlyRoas)}
+              Awal: {formatRoas(periodComparison.earlyRoas)}
             </div>
           </div>
 
           <div className="bg-[#F8FAF7] border border-[#E2EBE0] rounded-xl p-3">
             <div className="flex items-center justify-between gap-2">
               <span className="text-2xs font-semibold text-slate-600">
-                Spend / Order (CPO)
+                AOV (Keranjang)
+              </span>
+              <span
+                className={`px-1.5 py-0.5 rounded-md text-3xs font-semibold border font-mono tabular-nums ${
+                  periodComparison.aovDelta >= 0
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-rose-50 text-rose-800 border-rose-200'
+                }`}
+              >
+                {formatSignedPct(periodComparison.aovDeltaPct)}
+              </span>
+            </div>
+            <div className="text-base font-bold text-[#133326] font-mono tabular-nums mt-1">
+              {formatCurrencyIDR(Math.round(periodComparison.lateAov))}
+            </div>
+            <div className="text-3xs text-slate-500 mt-0.5 font-mono tabular-nums">
+              Awal: {formatCurrencyIDR(Math.round(periodComparison.earlyAov))}
+            </div>
+          </div>
+
+          <div className="bg-[#F8FAF7] border border-[#E2EBE0] rounded-xl p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-2xs font-semibold text-slate-600">
+                Order / Hari
+              </span>
+              <span
+                className={`px-1.5 py-0.5 rounded-md text-3xs font-semibold border font-mono tabular-nums ${
+                  periodComparison.avgOrdersDelta >= 0
+                    ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                    : 'bg-rose-50 text-rose-800 border-rose-200'
+                }`}
+              >
+                {formatSignedPct(periodComparison.avgOrdersDeltaPct)}
+              </span>
+            </div>
+            <div className="text-base font-bold text-[#133326] font-mono tabular-nums mt-1">
+              {formatNumber(Math.round(periodComparison.lateAvgOrders))}
+            </div>
+            <div className="text-3xs text-slate-500 mt-0.5 font-mono tabular-nums">
+              Awal: {formatNumber(Math.round(periodComparison.earlyAvgOrders))}
+            </div>
+          </div>
+
+          <div className="bg-[#F8FAF7] border border-[#E2EBE0] rounded-xl p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-2xs font-semibold text-slate-600">
+                Spend/Order (CPO)
               </span>
               <span
                 className={`px-1.5 py-0.5 rounded-md text-3xs font-semibold border font-mono tabular-nums ${
@@ -419,7 +565,24 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
               {formatCurrencyIDR(Math.round(periodComparison.lateCpo))}
             </div>
             <div className="text-3xs text-slate-500 mt-0.5 font-mono tabular-nums">
-              Paruh Awal: {formatCurrencyIDR(Math.round(periodComparison.earlyCpo))}
+              Awal: {formatCurrencyIDR(Math.round(periodComparison.earlyCpo))}
+            </div>
+          </div>
+
+          <div className="bg-[#F8FAF7] border border-[#E2EBE0] rounded-xl p-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-2xs font-semibold text-slate-600">
+                Spend / Hari
+              </span>
+              <span className="px-1.5 py-0.5 rounded-md text-3xs font-semibold border bg-white text-[#133326] border-[#DCE8DA] font-mono tabular-nums">
+                {formatSignedPct(periodComparison.avgSpendDeltaPct)}
+              </span>
+            </div>
+            <div className="text-base font-bold text-[#133326] font-mono tabular-nums mt-1">
+              {formatCurrencyIDR(Math.round(periodComparison.lateAvgSpend))}
+            </div>
+            <div className="text-3xs text-slate-500 mt-0.5 font-mono tabular-nums">
+              Awal: {formatCurrencyIDR(Math.round(periodComparison.earlyAvgSpend))}
             </div>
           </div>
         </div>
@@ -449,6 +612,8 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
                     { id: 'roas', label: 'ROAS' },
                     { id: 'spend', label: 'Spend' },
                     { id: 'orders', label: 'Order' },
+                    { id: 'aov', label: 'AOV (Keranjang)' },
+                    { id: 'cpo', label: 'CPO (Biaya/Order)' },
                   ] as Array<{ id: DiagnosticMetric; label: string }>
                 ).map((item) => (
                   <button
@@ -621,6 +786,10 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
                     ROAS: <strong>{formatRoas(activeHoverCoord.pt.roas)}</strong> &bull;
                     Spend: {formatCurrencyIDR(activeHoverCoord.pt.spend)}
                   </div>
+                  <div className="font-mono text-slate-600 tabular-nums">
+                    Order: <strong>{formatNumber(activeHoverCoord.pt.orders)}</strong> &bull;
+                    AOV: <strong>{formatCurrencyIDR(Math.round(activeHoverCoord.pt.aov))}</strong>
+                  </div>
                 </div>
               )}
             </div>
@@ -713,11 +882,11 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
               {selectedPoint.explanation}
             </div>
 
-            {/* 2x2 Daily Metrics vs Previous Day */}
-            <div className="grid grid-cols-2 gap-2">
-              <div className="bg-[#F8FAF7] border border-[#E2EBE0] rounded-lg p-2.5">
-                <span className="text-3xs text-slate-500 block">GMV Ads</span>
-                <span className="text-xs font-bold font-mono text-[#133326] tabular-nums">
+            {/* 6 Daily Metrics vs Previous Day */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <div className="bg-[#F8FAF7] border border-[#E2EBE0] rounded-lg p-2">
+                <span className="text-3xs text-slate-500 block truncate">GMV Ads</span>
+                <span className="text-xs font-bold font-mono text-[#133326] tabular-nums block truncate">
                   {formatCurrencyIDR(selectedPoint.revenue)}
                 </span>
                 {selectedPoint.revenueDelta !== null && (
@@ -734,9 +903,9 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
                 )}
               </div>
 
-              <div className="bg-[#F8FAF7] border border-[#E2EBE0] rounded-lg p-2.5">
-                <span className="text-3xs text-slate-500 block">Spend Iklan</span>
-                <span className="text-xs font-bold font-mono text-[#133326] tabular-nums">
+              <div className="bg-[#F8FAF7] border border-[#E2EBE0] rounded-lg p-2">
+                <span className="text-3xs text-slate-500 block truncate">Spend Iklan</span>
+                <span className="text-xs font-bold font-mono text-[#133326] tabular-nums block truncate">
                   {formatCurrencyIDR(selectedPoint.spend)}
                 </span>
                 {selectedPoint.spendDelta !== null && (
@@ -747,9 +916,9 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
                 )}
               </div>
 
-              <div className="bg-[#F8FAF7] border border-[#E2EBE0] rounded-lg p-2.5">
-                <span className="text-3xs text-slate-500 block">Blended ROAS</span>
-                <span className="text-xs font-bold font-mono text-[#133326] tabular-nums">
+              <div className="bg-[#F8FAF7] border border-[#E2EBE0] rounded-lg p-2">
+                <span className="text-3xs text-slate-500 block truncate">Blended ROAS</span>
+                <span className="text-xs font-bold font-mono text-[#133326] tabular-nums block truncate">
                   {formatRoas(selectedPoint.roas)}
                 </span>
                 {selectedPoint.roasDelta !== null && (
@@ -765,33 +934,96 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
                 )}
               </div>
 
-              <div className="bg-[#F8FAF7] border border-[#E2EBE0] rounded-lg p-2.5">
-                <span className="text-3xs text-slate-500 block">Paid Order</span>
-                <span className="text-xs font-bold font-mono text-[#133326] tabular-nums">
-                  {formatNumber(selectedPoint.orders)} order
+              <div className="bg-[#F8FAF7] border border-[#E2EBE0] rounded-lg p-2">
+                <span className="text-3xs text-slate-500 block truncate">Paid Order</span>
+                <span className="text-xs font-bold font-mono text-[#133326] tabular-nums block truncate">
+                  {formatNumber(selectedPoint.orders)}
                 </span>
                 {selectedPoint.ordersDelta !== null && (
                   <span className="block text-3xs font-mono font-semibold text-slate-600 mt-0.5 tabular-nums">
                     {selectedPoint.ordersDelta >= 0 ? '+' : ''}
-                    {formatNumber(selectedPoint.ordersDelta)} order
+                    {formatNumber(selectedPoint.ordersDelta)} ({formatSignedPct(selectedPoint.ordersDeltaPct)})
+                  </span>
+                )}
+              </div>
+
+              <div className="bg-[#F8FAF7] border border-[#E2EBE0] rounded-lg p-2">
+                <span className="text-3xs text-slate-500 block truncate">AOV (Keranjang)</span>
+                <span className="text-xs font-bold font-mono text-[#133326] tabular-nums block truncate">
+                  {formatCurrencyIDR(Math.round(selectedPoint.aov))}
+                </span>
+                {selectedPoint.aovDelta !== null && (
+                  <span
+                    className={`block text-3xs font-mono font-semibold mt-0.5 tabular-nums ${
+                      selectedPoint.aovDelta >= 0
+                        ? 'text-emerald-700'
+                        : 'text-rose-700'
+                    }`}
+                  >
+                    {formatCompactSignedRp(selectedPoint.aovDelta)} ({formatSignedPct(selectedPoint.aovDeltaPct)})
+                  </span>
+                )}
+              </div>
+
+              <div className="bg-[#F8FAF7] border border-[#E2EBE0] rounded-lg p-2">
+                <span className="text-3xs text-slate-500 block truncate">Spend/Order (CPO)</span>
+                <span className="text-xs font-bold font-mono text-[#133326] tabular-nums block truncate">
+                  {formatCurrencyIDR(Math.round(selectedPoint.cpo))}
+                </span>
+                {selectedPoint.cpoDelta !== null && (
+                  <span
+                    className={`block text-3xs font-mono font-semibold mt-0.5 tabular-nums ${
+                      selectedPoint.cpoDelta <= 0
+                        ? 'text-emerald-700'
+                        : 'text-amber-700'
+                    }`}
+                  >
+                    {formatCompactSignedRp(selectedPoint.cpoDelta)} ({formatSignedPct(selectedPoint.cpoDeltaPct)})
                   </span>
                 )}
               </div>
             </div>
 
-            {/* Spend vs ROAS Effect Breakdown for Selected Date */}
-            {selectedPoint.spendEffectRp !== null &&
-              selectedPoint.efficiencyEffectRp !== null && (
-                <div className="pt-2 border-t border-[#ECF2EB] space-y-2">
-                  <div className="text-2xs font-semibold text-[#133326]">
-                    Kontribusi Faktor pada Hari Ini
+            {/* Daily Factor Contribution with dual-pillar switcher */}
+            {selectedPoint.spendEffectRp !== null && (
+              <div className="pt-2 border-t border-[#ECF2EB] space-y-2">
+                <div className="flex items-center justify-between gap-1">
+                  <span className="text-2xs font-semibold text-[#133326]">
+                    Kontribusi Faktor Hari Ini
+                  </span>
+                  <div className="inline-flex items-center rounded-lg border border-[#DCE8DA] p-0.5 bg-[#EEF3ED] gap-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setDailyDecompTab('marketing')}
+                      className={`px-1.5 py-0.5 text-3xs font-semibold rounded transition-colors ${
+                        dailyDecompTab === 'marketing'
+                          ? 'bg-white text-[#133326] shadow-2xs'
+                          : 'text-slate-600 hover:text-[#133326]'
+                      }`}
+                    >
+                      Pilar Iklan
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDailyDecompTab('commerce')}
+                      className={`px-1.5 py-0.5 text-3xs font-semibold rounded transition-colors ${
+                        dailyDecompTab === 'commerce'
+                          ? 'bg-white text-[#133326] shadow-2xs'
+                          : 'text-slate-600 hover:text-[#133326]'
+                      }`}
+                    >
+                      Pilar Pembeli
+                    </button>
                   </div>
+                </div>
+
+                {dailyDecompTab === 'marketing' ? (
                   <div className="space-y-1.5 text-3xs">
                     <div className="flex items-center justify-between">
                       <span className="text-slate-600">Efek Perubahan Spend</span>
                       <span
                         className={`font-mono font-semibold tabular-nums ${
-                          selectedPoint.spendEffectRp >= 0
+                          (selectedPoint.spendEffectRp ?? 0) >= 0
                             ? 'text-emerald-800'
                             : 'text-rose-700'
                         }`}
@@ -802,7 +1034,7 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
                     <div className="w-full h-1.5 bg-[#ECF2EB] rounded-full overflow-hidden">
                       <div
                         className={`h-full rounded-full ${
-                          selectedPoint.spendEffectRp >= 0
+                          (selectedPoint.spendEffectRp ?? 0) >= 0
                             ? 'bg-[#133326]'
                             : 'bg-rose-600'
                         }`}
@@ -814,7 +1046,7 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
                       <span className="text-slate-600">Efek Perubahan ROAS</span>
                       <span
                         className={`font-mono font-semibold tabular-nums ${
-                          selectedPoint.efficiencyEffectRp >= 0
+                          (selectedPoint.efficiencyEffectRp ?? 0) >= 0
                             ? 'text-emerald-800'
                             : 'text-rose-700'
                         }`}
@@ -825,7 +1057,7 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
                     <div className="w-full h-1.5 bg-[#ECF2EB] rounded-full overflow-hidden">
                       <div
                         className={`h-full rounded-full ${
-                          selectedPoint.efficiencyEffectRp >= 0
+                          (selectedPoint.efficiencyEffectRp ?? 0) >= 0
                             ? 'bg-[#2D6A4F]'
                             : 'bg-amber-600'
                         }`}
@@ -833,8 +1065,57 @@ export const AnalyticSection: React.FC<AnalyticSectionProps> = ({
                       />
                     </div>
                   </div>
-                </div>
-              )}
+                ) : (
+                  <div className="space-y-1.5 text-3xs">
+                    <div className="flex items-center justify-between">
+                      <span className="text-slate-600">Efek Volume Order</span>
+                      <span
+                        className={`font-mono font-semibold tabular-nums ${
+                          (selectedPoint.ordersEffectRp ?? 0) >= 0
+                            ? 'text-emerald-800'
+                            : 'text-rose-700'
+                        }`}
+                      >
+                        {formatCompactSignedRp(selectedPoint.ordersEffectRp)}
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 bg-[#ECF2EB] rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${
+                          (selectedPoint.ordersEffectRp ?? 0) >= 0
+                            ? 'bg-[#133326]'
+                            : 'bg-rose-600'
+                        }`}
+                        style={{ width: `${Math.max(5, selectedOrdersBarPct)}%` }}
+                      />
+                    </div>
+
+                    <div className="flex items-center justify-between pt-1">
+                      <span className="text-slate-600">Efek Keranjang (AOV)</span>
+                      <span
+                        className={`font-mono font-semibold tabular-nums ${
+                          (selectedPoint.aovEffectRp ?? 0) >= 0
+                            ? 'text-emerald-800'
+                            : 'text-rose-700'
+                        }`}
+                      >
+                        {formatCompactSignedRp(selectedPoint.aovEffectRp)}
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 bg-[#ECF2EB] rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${
+                          (selectedPoint.aovEffectRp ?? 0) >= 0
+                            ? 'bg-[#2D6A4F]'
+                            : 'bg-amber-600'
+                        }`}
+                        style={{ width: `${Math.max(5, selectedAovBarPct)}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
 
             {/* Channel Breakdown on Selected Day */}
             {selectedPoint.channelDeltas.length > 0 && (

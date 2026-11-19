@@ -1,5 +1,5 @@
 import { AdsDailyRecord } from '../types/ads';
-import { formatCurrencyIDR, formatDateWIB, formatRoas } from './formatters';
+import { formatCurrencyIDR, formatDateWIB, formatRoas, formatNumber } from './formatters';
 
 export interface ChannelDaySnapshot {
   key: string;
@@ -10,6 +10,8 @@ export interface ChannelDaySnapshot {
   revenue: number;
   orders: number;
   roas: number;
+  aov: number;
+  cpo: number;
 }
 
 export interface DailyDiagnosticPoint {
@@ -20,6 +22,7 @@ export interface DailyDiagnosticPoint {
   orders: number;
   roas: number;
   cpo: number;
+  aov: number;
   validChannelsCount: number;
   issueCount: number;
   operationalNotes: string[];
@@ -30,9 +33,17 @@ export interface DailyDiagnosticPoint {
   spendDeltaPct: number | null;
   roasDelta: number | null;
   ordersDelta: number | null;
+  ordersDeltaPct: number | null;
   cpoDelta: number | null;
+  cpoDeltaPct: number | null;
+  aovDelta: number | null;
+  aovDeltaPct: number | null;
+  // Marketing funnel decomposition: spendEffectRp + efficiencyEffectRp = revenueDelta
   spendEffectRp: number | null;
   efficiencyEffectRp: number | null;
+  // Commerce / basket decomposition: ordersEffectRp + aovEffectRp = revenueDelta
+  ordersEffectRp: number | null;
+  aovEffectRp: number | null;
   channelDeltas: Array<{
     key: string;
     channel: string;
@@ -44,6 +55,8 @@ export interface DailyDiagnosticPoint {
   }>;
   driverCategory: 'spend_scale' | 'roas_efficiency' | 'mixed' | 'data_issue' | 'baseline';
   driverLabel: string;
+  commerceDriverCategory: 'orders_volume' | 'aov_basket' | 'balanced';
+  commerceDriverLabel: string;
   explanation: string;
 }
 
@@ -71,9 +84,18 @@ export interface PeriodComparisonSummary {
   lateCpo: number;
   cpoDelta: number;
   cpoDeltaPct: number | null;
+  earlyAov: number;
+  lateAov: number;
+  aovDelta: number;
+  aovDeltaPct: number | null;
+  // Marketing decomposition
   spendEffectRp: number;
   efficiencyEffectRp: number;
   dominantDriver: 'spend' | 'efficiency' | 'mixed';
+  // Commerce decomposition
+  ordersEffectRp: number;
+  aovEffectRp: number;
+  dominantCommerceDriver: 'orders' | 'aov' | 'mixed';
   trendDirection: 'up' | 'down' | 'flat';
   verdictTitle: string;
   verdictDescription: string;
@@ -203,12 +225,16 @@ export function analyzePerformanceDiagnostics(
         revenue,
         orders,
         roas: spend > 0 ? revenue / spend : 0,
+        aov: orders > 0 ? revenue / orders : 0,
+        cpo: orders > 0 ? spend / orders : 0,
       });
     } else {
       existingCh.spend += spend;
       existingCh.revenue += revenue;
       existingCh.orders += orders;
       existingCh.roas = existingCh.spend > 0 ? existingCh.revenue / existingCh.spend : 0;
+      existingCh.aov = existingCh.orders > 0 ? existingCh.revenue / existingCh.orders : 0;
+      existingCh.cpo = existingCh.orders > 0 ? existingCh.spend / existingCh.orders : 0;
     }
   }
 
@@ -238,6 +264,8 @@ export function analyzePerformanceDiagnostics(
       (a, b) => b.revenue - a.revenue
     );
 
+    const aov = cur.orders > 0 ? cur.revenue / cur.orders : 0;
+
     if (i === 0) {
       dailyPoints.push({
         date,
@@ -247,6 +275,7 @@ export function analyzePerformanceDiagnostics(
         orders: cur.orders,
         roas,
         cpo,
+        aov,
         validChannelsCount: cur.validChannelsCount,
         issueCount: cur.issueCount,
         operationalNotes: Array.from(cur.operationalNotes),
@@ -257,15 +286,23 @@ export function analyzePerformanceDiagnostics(
         spendDeltaPct: null,
         roasDelta: null,
         ordersDelta: null,
+        ordersDeltaPct: null,
         cpoDelta: null,
+        cpoDeltaPct: null,
+        aovDelta: null,
+        aovDeltaPct: null,
         spendEffectRp: null,
         efficiencyEffectRp: null,
+        ordersEffectRp: null,
+        aovEffectRp: null,
         channelDeltas: [],
         driverCategory: 'baseline',
         driverLabel: 'Titik Awal Periode',
-        explanation: `Hari pertama pada rentang filter dengan realisasi GMV ${formatCurrencyIDR(
-          cur.revenue
-        )} dan ROAS ${formatRoas(roas)}.`,
+        commerceDriverCategory: 'balanced',
+        commerceDriverLabel: 'Titik Awal Periode',
+        explanation: `Titik awal periode: GMV ${formatCurrencyIDR(cur.revenue)}, ROAS ${formatRoas(
+          roas
+        )}${cur.orders > 0 ? `, ${formatNumber(cur.orders)} order (AOV ${formatCurrencyIDR(Math.round(aov))}, CPO ${formatCurrencyIDR(Math.round(cpo))})` : ''}.`,
       });
       continue;
     }
@@ -277,11 +314,39 @@ export function analyzePerformanceDiagnostics(
     const spendDeltaPct = safePctChange(cur.spend, prev.spend);
     const roasDelta = roas - prev.roas;
     const ordersDelta = cur.orders - prev.orders;
+    const ordersDeltaPct = safePctChange(cur.orders, prev.orders);
     const cpoDelta = cur.orders > 0 && prev.orders > 0 ? cpo - prev.cpo : null;
+    const cpoDeltaPct = cur.orders > 0 && prev.orders > 0 ? safePctChange(cpo, prev.cpo) : null;
+    const aovDelta = cur.orders > 0 && prev.orders > 0 ? aov - prev.aov : null;
+    const aovDeltaPct = cur.orders > 0 && prev.orders > 0 ? safePctChange(aov, prev.aov) : null;
 
-    // Exact algebraic GMV decomposition: spendEffect + efficiencyEffect = revenueDelta
+    // Exact algebraic Marketing GMV decomposition: spendEffect + efficiencyEffect = revenueDelta
     const spendEffectRp = (cur.spend - prev.spend) * prev.roas;
     const efficiencyEffectRp = cur.spend * (roas - prev.roas);
+
+    // Exact algebraic Commerce GMV decomposition: ordersEffect + aovEffect = revenueDelta
+    let ordersEffectRp: number | null = null;
+    let aovEffectRp: number | null = null;
+    if (cur.orders > 0 && prev.orders > 0) {
+      ordersEffectRp = (cur.orders - prev.orders) * prev.aov;
+      aovEffectRp = cur.orders * (aov - prev.aov);
+    } else {
+      ordersEffectRp = 0;
+      aovEffectRp = 0;
+    }
+
+    const absOrdersEff = Math.abs(ordersEffectRp ?? 0);
+    const absAovEff = Math.abs(aovEffectRp ?? 0);
+    let commerceDriverCategory: DailyDiagnosticPoint['commerceDriverCategory'] = 'balanced';
+    let commerceDriverLabel = 'Volume & Keranjang Seimbang';
+
+    if (absOrdersEff >= absAovEff * 1.35) {
+      commerceDriverCategory = 'orders_volume';
+      commerceDriverLabel = (ordersDelta ?? 0) >= 0 ? 'Kenaikan Volume Order' : 'Penurunan Volume Order';
+    } else if (absAovEff >= absOrdersEff * 1.35) {
+      commerceDriverCategory = 'aov_basket';
+      commerceDriverLabel = (aovDelta ?? 0) >= 0 ? 'Penguatan Nilai Keranjang (AOV)' : 'Penurunan Nilai Keranjang (AOV)';
+    }
 
     const allChKeys = new Set<string>([
       ...cur.channelMap.keys(),
@@ -329,43 +394,45 @@ export function analyzePerformanceDiagnostics(
       explanation = `Jumlah kanal terdata bertambah dari ${prev.validChannelsCount} menjadi ${cur.validChannelsCount} kanal dibanding ${formatDateWIB(
         prev.date
       )}, mendorong kenaikan GMV ${formatSignedRp(revenueDelta)}.`;
-    } else if (absSpendEff >= absEffEff * 1.35) {
-      driverCategory = 'spend_scale';
-      driverLabel = spendDelta >= 0 ? 'Skala Spend Naik' : 'Penurunan Spend';
-      const directionWord = revenueDelta >= 0 ? 'naik' : 'turun';
-      const spendWord = spendDelta >= 0 ? 'dinaikkan' : 'dipangkas';
-      explanation = `GMV ${directionWord} ${formatSignedRp(revenueDelta)} (${formatSignedPct(
-        revenueDeltaPct
-      )}) terutama karena belanja iklan ${spendWord} ${formatSignedPct(spendDeltaPct)}${
-        topMover
-          ? `, dengan dampak terbesar dari ${topMover.shortName} (${formatSignedRp(
-              topMover.revenueDelta
-            )})`
-          : ''
-      }.`;
-    } else if (absEffEff >= absSpendEff * 1.35) {
-      driverCategory = 'roas_efficiency';
-      driverLabel = roasDelta >= 0 ? 'Efisiensi ROAS Menguat' : 'Efisiensi ROAS Melemah';
-      const directionWord = revenueDelta >= 0 ? 'naik' : 'turun';
-      const roasWord = roasDelta >= 0 ? 'menguat' : 'melemah';
-      explanation = `GMV ${directionWord} ${formatSignedRp(revenueDelta)} (${formatSignedPct(
-        revenueDeltaPct
-      )}) dipicu efisiensi ROAS yang ${roasWord} dari ${formatRoas(
-        prev.roas
-      )} ke ${formatRoas(roas)}${
-        topMover
-          ? `, terutama pada ${topMover.shortName} (${formatSignedRp(topMover.revenueDelta)})`
-          : ''
-      }.`;
     } else {
-      driverCategory = 'mixed';
-      driverLabel = 'Spend & Efisiensi Bersamaan';
+      if (absSpendEff >= absEffEff * 1.35) {
+        driverCategory = 'spend_scale';
+        driverLabel = spendDelta >= 0 ? 'Skala Spend Naik' : 'Penurunan Spend';
+      } else if (absEffEff >= absSpendEff * 1.35) {
+        driverCategory = 'roas_efficiency';
+        driverLabel = roasDelta >= 0 ? 'Efisiensi ROAS Menguat' : 'Efisiensi ROAS Melemah';
+      } else {
+        driverCategory = 'mixed';
+        driverLabel = 'Spend & Efisiensi Bersamaan';
+      }
+
       const directionWord = revenueDelta >= 0 ? 'naik' : 'turun';
-      explanation = `GMV ${directionWord} ${formatSignedRp(revenueDelta)} (${formatSignedPct(
-        revenueDeltaPct
-      )}) akibat perubahan spend (${formatSignedPct(
-        spendDeltaPct
-      )}) bersamaan dengan perubahan ROAS ke ${formatRoas(roas)}.`;
+      const moverText = topMover
+        ? `, dengan dampak terbesar dari ${topMover.shortName} (${formatSignedRp(topMover.revenueDelta)})`
+        : '';
+
+      let adsClause = '';
+      if (driverCategory === 'spend_scale') {
+        const spendWord = spendDelta >= 0 ? 'dinaikkan' : 'dipangkas';
+        adsClause = `terutama karena belanja iklan ${spendWord} ${formatSignedPct(spendDeltaPct)}`;
+      } else if (driverCategory === 'roas_efficiency') {
+        const roasWord = roasDelta >= 0 ? 'menguat' : 'melemah';
+        adsClause = `dipicu efisiensi ROAS yang ${roasWord} dari ${formatRoas(prev.roas)} ke ${formatRoas(roas)}`;
+      } else {
+        adsClause = `akibat perubahan spend (${formatSignedPct(spendDeltaPct)}) bersamaan dengan perubahan ROAS ke ${formatRoas(roas)}`;
+      }
+
+      let commerceClause = '';
+      if (cur.orders > 0 && prev.orders > 0) {
+        const orderSign = ordersDelta >= 0 ? '+' : '';
+        commerceClause = ` (${orderSign}${formatNumber(ordersDelta)} order, AOV ${formatCurrencyIDR(Math.round(aov))}/order)`;
+      }
+
+      explanation = `GMV ${directionWord} ${formatSignedRp(revenueDelta)} (${formatSignedPct(revenueDeltaPct)}) ${adsClause}${commerceClause}${moverText}.`;
+    }
+
+    if (cur.operationalNotes.size > 0) {
+      explanation += ` Kendala operasional: ${Array.from(cur.operationalNotes).join('; ')}.`;
     }
 
     dailyPoints.push({
@@ -376,6 +443,7 @@ export function analyzePerformanceDiagnostics(
       orders: cur.orders,
       roas,
       cpo,
+      aov,
       validChannelsCount: cur.validChannelsCount,
       issueCount: cur.issueCount,
       operationalNotes: Array.from(cur.operationalNotes),
@@ -386,12 +454,20 @@ export function analyzePerformanceDiagnostics(
       spendDeltaPct,
       roasDelta,
       ordersDelta,
+      ordersDeltaPct,
       cpoDelta,
+      cpoDeltaPct,
+      aovDelta,
+      aovDeltaPct,
       spendEffectRp,
       efficiencyEffectRp,
+      ordersEffectRp,
+      aovEffectRp,
       channelDeltas,
       driverCategory,
       driverLabel,
+      commerceDriverCategory,
+      commerceDriverLabel,
       explanation,
     });
   }
@@ -432,14 +508,29 @@ export function analyzePerformanceDiagnostics(
   const cpoDelta = late.cpo - early.cpo;
   const cpoDeltaPct = safePctChange(late.cpo, early.cpo);
 
+  const earlyAov = early.orders > 0 ? early.revenue / early.orders : 0;
+  const lateAov = late.orders > 0 ? late.revenue / late.orders : 0;
+  const aovDelta = lateAov - earlyAov;
+  const aovDeltaPct = safePctChange(lateAov, earlyAov);
+
   const spendEffectRp = (late.avgSpend - early.avgSpend) * early.roas;
   const efficiencyEffectRp = late.avgSpend * (late.roas - early.roas);
+
+  const ordersEffectRp = (late.avgOrders - early.avgOrders) * earlyAov;
+  const aovEffectRp = late.avgOrders * (lateAov - earlyAov);
 
   let dominantDriver: 'spend' | 'efficiency' | 'mixed' = 'mixed';
   if (Math.abs(spendEffectRp) >= Math.abs(efficiencyEffectRp) * 1.35) {
     dominantDriver = 'spend';
   } else if (Math.abs(efficiencyEffectRp) >= Math.abs(spendEffectRp) * 1.35) {
     dominantDriver = 'efficiency';
+  }
+
+  let dominantCommerceDriver: 'orders' | 'aov' | 'mixed' = 'mixed';
+  if (Math.abs(ordersEffectRp) >= Math.abs(aovEffectRp) * 1.35) {
+    dominantCommerceDriver = 'orders';
+  } else if (Math.abs(aovEffectRp) >= Math.abs(ordersEffectRp) * 1.35) {
+    dominantCommerceDriver = 'aov';
   }
 
   let trendDirection: 'up' | 'down' | 'flat' = 'flat';
@@ -592,17 +683,34 @@ export function analyzePerformanceDiagnostics(
     )}) dan pergerakan ROAS (${formatRoas(early.roas)} ke ${formatRoas(late.roas)})`;
   }
 
+  let commerceClause = '';
+  if (early.orders > 0 && late.orders > 0) {
+    if (dominantCommerceDriver === 'orders') {
+      commerceClause = ` Dari sisi penjualan, dipengaruhi pergeseran volume order (${formatSignedPct(
+        avgOrdersDeltaPct
+      )}, efek ${formatSignedRp(ordersEffectRp)}/hari) dengan nilai keranjang belanja (AOV) rata-rata ${formatCurrencyIDR(
+        Math.round(lateAov)
+      )}.`;
+    } else if (dominantCommerceDriver === 'aov') {
+      commerceClause = ` Dari sisi perilaku pembeli, ditentukan oleh perubahan nilai keranjang belanja (${formatSignedPct(
+        aovDeltaPct
+      )} ke ${formatCurrencyIDR(Math.round(lateAov))}, efek ${formatSignedRp(aovEffectRp)}/hari).`;
+    } else {
+      commerceClause = ` Sisi penjualan mencatat kombinasi pergeseran volume order (${formatSignedPct(
+        avgOrdersDeltaPct
+      )}) dan keranjang belanja AOV (${formatCurrencyIDR(Math.round(lateAov))}).`;
+    }
+  }
+
   let channelClause = '';
   if (trendDirection === 'up' && topPositiveChannel) {
-    channelClause = `, dengan pendorong terbesar dari ${
+    channelClause = ` Pendorong terbesar dari ${
       topPositiveChannel.shortName
     } (${formatSignedRp(topPositiveChannel.avgRevenueDelta)}/hari).`;
   } else if (trendDirection === 'down' && topNegativeChannel) {
-    channelClause = `, dengan tekanan terbesar dari ${
+    channelClause = ` Tekanan terbesar dari ${
       topNegativeChannel.shortName
     } (${formatSignedRp(topNegativeChannel.avgRevenueDelta)}/hari).`;
-  } else {
-    channelClause = '.';
   }
 
   const earlyRangeLabel =
@@ -642,12 +750,19 @@ export function analyzePerformanceDiagnostics(
     lateCpo: late.cpo,
     cpoDelta,
     cpoDeltaPct,
+    earlyAov,
+    lateAov,
+    aovDelta,
+    aovDeltaPct,
     spendEffectRp,
     efficiencyEffectRp,
     dominantDriver,
+    ordersEffectRp,
+    aovEffectRp,
+    dominantCommerceDriver,
     trendDirection,
     verdictTitle,
-    verdictDescription: `${driverClause}${channelClause}`,
+    verdictDescription: `${driverClause}.${commerceClause}${channelClause}`.trim(),
   };
 
   const withDeltas = dailyPoints.filter((d) => d.revenueDelta !== null);
