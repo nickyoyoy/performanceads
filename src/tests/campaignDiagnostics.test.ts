@@ -14,6 +14,7 @@ function makeCampaignRow(
     objective: 'Sales',
     spend: 5_000_000,
     gmv: 50_000_000,
+    orders: 200,
     roas: 10,
     impressions: 200_000,
     clicks: 5_000,

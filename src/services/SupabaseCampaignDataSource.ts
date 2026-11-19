@@ -60,22 +60,34 @@ export class SupabaseCampaignDataSource {
     activeDateBounds?: { startDate?: string; endDate?: string }
   ): Promise<CampaignFetchResult> {
     try {
-      const { data, error } = await supabase
-        .from(this.tableName)
-        .select('*')
-        .limit(10000);
+      // Paginate in chunks of 1000 to bypass PostgREST default 1000-row cap
+      const rawRows: Record<string, unknown>[] = [];
+      const pageSize = 1000;
+      let from = 0;
 
-      if (error) {
-        return {
-          records: [],
-          allRecords: [],
-          totalRowCount: 0,
-          isConnected: false,
-          errorMessage: `${error.message}${error.hint ? ` (${error.hint})` : ''}`,
-        };
+      while (true) {
+        const { data, error } = await supabase
+          .from(this.tableName)
+          .select('*')
+          .range(from, from + pageSize - 1);
+
+        if (error) {
+          return {
+            records: [],
+            allRecords: [],
+            totalRowCount: 0,
+            isConnected: false,
+            errorMessage: `${error.message}${error.hint ? ` (${error.hint})` : ''}`,
+          };
+        }
+
+        if (!data || data.length === 0) break;
+        rawRows.push(...(data as Record<string, unknown>[]));
+        if (data.length < pageSize) break;
+        from += pageSize;
+        if (from >= 20000) break; // safety guard
       }
 
-      const rawRows = data || [];
       const allRecords: CampaignDailyRecord[] = rawRows.map(
         (row: Record<string, unknown>, idx: number) => {
           const reportDate = normalizeDate(
@@ -101,6 +113,17 @@ export class SupabaseCampaignDataSource {
             parseNumber(
               getField(row, ['GMV Ads Rp', 'gmv_ads_rp', 'gmv', 'revenue'])
             ) ?? 0;
+          const orders =
+            parseInteger(
+              getField(row, [
+                'Paid Order Ads',
+                'paid_order_ads',
+                'Paid Order',
+                'paid_order',
+                'Orders',
+                'orders',
+              ])
+            ) ?? 0;
           const rawRoas = parseNumber(getField(row, ['ROAS', 'roas']));
           const roas =
             rawRoas !== null ? rawRoas : spend > 0 ? gmv / spend : 0;
@@ -118,9 +141,10 @@ export class SupabaseCampaignDataSource {
               ? (clicks / impressions) * 100
               : 0;
 
+          // Compute real CPC from spend/clicks when clicks > 0 (raw CPC column in Shopee exports can store CPO)
           const rawCpc = parseNumber(getField(row, ['CPC Rp', 'cpc_rp', 'cpc']));
           const cpc =
-            rawCpc !== null ? rawCpc : clicks > 0 ? spend / clicks : 0;
+            clicks > 0 ? spend / clicks : rawCpc !== null ? rawCpc : 0;
 
           const statusData = parseString(
             getField(row, ['Status Data', 'status_data', 'status'])
@@ -141,6 +165,7 @@ export class SupabaseCampaignDataSource {
             objective,
             spend,
             gmv,
+            orders,
             roas,
             impressions,
             clicks,
@@ -208,6 +233,7 @@ export function getSimulationCampaignRecords(): CampaignDailyRecord[] {
       objective: 'GMV Max / Product Ads',
       spend: 12_500_000,
       gmv: 131_250_000,
+      orders: 580,
       roas: 10.5,
       impressions: 420_000,
       clicks: 11_760,
@@ -226,6 +252,7 @@ export function getSimulationCampaignRecords(): CampaignDailyRecord[] {
       objective: 'LIVE Shopping',
       spend: 8_400_000,
       gmv: 82_320_000,
+      orders: 350,
       roas: 9.8,
       impressions: 510_000,
       clicks: 12_240,
@@ -244,6 +271,7 @@ export function getSimulationCampaignRecords(): CampaignDailyRecord[] {
       objective: 'Catalog Sales (CPAS)',
       spend: 3_200_000,
       gmv: 35_840_000,
+      orders: 160,
       roas: 11.2,
       impressions: 145_000,
       clicks: 4_060,
@@ -262,6 +290,7 @@ export function getSimulationCampaignRecords(): CampaignDailyRecord[] {
       objective: 'Product Shopping',
       spend: 6_800_000,
       gmv: 14_960_000,
+      orders: 75,
       roas: 2.2,
       impressions: 480_000,
       clicks: 2_880,
@@ -280,6 +309,7 @@ export function getSimulationCampaignRecords(): CampaignDailyRecord[] {
       objective: 'Catalog Sales (CPAS)',
       spend: 5_500_000,
       gmv: 12_650_000,
+      orders: 62,
       roas: 2.3,
       impressions: 210_000,
       clicks: 4_620,
@@ -298,6 +328,7 @@ export function getSimulationCampaignRecords(): CampaignDailyRecord[] {
       objective: 'Discovery Ads',
       spend: 4_100_000,
       gmv: 26_650_000,
+      orders: 130,
       roas: 6.5,
       impressions: 290_000,
       clicks: 4_640,

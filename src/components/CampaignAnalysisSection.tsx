@@ -44,6 +44,7 @@ export const CampaignAnalysisSection: React.FC<CampaignAnalysisSectionProps> = (
   const [platformFilter, setPlatformFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortKey>('gmv_desc');
+  const [showAll, setShowAll] = useState(false);
 
   const liveRecords = campaignResult?.records ?? [];
   const hasLiveRecords = liveRecords.length > 0;
@@ -105,6 +106,11 @@ export const CampaignAnalysisSection: React.FC<CampaignAnalysisSectionProps> = (
 
     return sorted;
   }, [diagnostics.campaigns, tierFilter, platformFilter, searchQuery, sortBy]);
+
+  const DEFAULT_VISIBLE_LIMIT = 15;
+  const displayedCampaigns = showAll
+    ? filteredCampaigns
+    : filteredCampaigns.slice(0, DEFAULT_VISIBLE_LIMIT);
 
   const getTierBadgeStyle = (tier: CampaignTier) => {
     switch (tier) {
@@ -467,7 +473,7 @@ export const CampaignAnalysisSection: React.FC<CampaignAnalysisSectionProps> = (
                     </td>
                   </tr>
                 ) : (
-                  filteredCampaigns.map((c) => (
+                  displayedCampaigns.map((c) => (
                     <tr
                       key={c.key}
                       className="hover:bg-[#F8FAF7]/80 transition-colors align-top"
@@ -510,7 +516,9 @@ export const CampaignAnalysisSection: React.FC<CampaignAnalysisSectionProps> = (
                           {formatCurrencyIDR(Math.round(c.totalGmv))}
                         </div>
                         <div className="text-3xs text-slate-500">
-                          {formatPct(c.gmvSharePct, 1)} porsi
+                          {c.totalOrders > 0
+                            ? `${formatNumber(c.totalOrders)} order · ${formatPct(c.gmvSharePct, 1)}`
+                            : `${formatPct(c.gmvSharePct, 1)} porsi`}
                         </div>
                       </td>
                       <td className="py-3 px-3 text-right font-mono tabular-nums whitespace-nowrap">
@@ -559,7 +567,7 @@ export const CampaignAnalysisSection: React.FC<CampaignAnalysisSectionProps> = (
                 Tidak ada campaign yang cocok dengan filter pencarian.
               </div>
             ) : (
-              filteredCampaigns.map((c) => (
+              displayedCampaigns.map((c) => (
                 <div
                   key={c.key}
                   className="p-3 rounded-xl bg-[#F8FAF7] border border-[#E2EBE0] space-y-2"
@@ -592,6 +600,11 @@ export const CampaignAnalysisSection: React.FC<CampaignAnalysisSectionProps> = (
                       <strong className="text-[#133326]">
                         {formatCurrencyIDR(Math.round(c.totalGmv))}
                       </strong>
+                      {c.totalOrders > 0 && (
+                        <span className="text-slate-500 block">
+                          {formatNumber(c.totalOrders)} order
+                        </span>
+                      )}
                     </div>
                     <div>
                       <span className="text-slate-500 block">Spend</span>
@@ -620,6 +633,25 @@ export const CampaignAnalysisSection: React.FC<CampaignAnalysisSectionProps> = (
               ))
             )}
           </div>
+
+          {/* Expand / Collapse Footer for Large Campaign Lists */}
+          {filteredCampaigns.length > DEFAULT_VISIBLE_LIMIT && (
+            <div className="pt-1 flex items-center justify-between gap-2 text-2xs text-slate-500">
+              <span>
+                Menampilkan <strong>{displayedCampaigns.length}</strong> dari{' '}
+                <strong>{filteredCampaigns.length}</strong> campaign aktif
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowAll((prev) => !prev)}
+                className="px-3 py-1.5 rounded-lg font-semibold text-xs text-[#133326] bg-[#F8FAF7] hover:bg-[#EAF2E8] border border-[#DCE8DA] transition-colors"
+              >
+                {showAll
+                  ? `Ringkas (${DEFAULT_VISIBLE_LIMIT} Teratas)`
+                  : `Tampilkan Semua (${filteredCampaigns.length} Campaign)`}
+              </button>
+            </div>
+          )}
         </>
       )}
     </section>

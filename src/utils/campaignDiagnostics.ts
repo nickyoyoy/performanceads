@@ -17,7 +17,10 @@ export interface CampaignDiagnosticItem {
   daysActive: number;
   totalSpend: number;
   totalGmv: number;
+  totalOrders: number;
   roas: number;
+  cpo: number;
+  aov: number;
   totalImpressions: number;
   totalClicks: number;
   ctr: number; // percentage, e.g. 2.45
@@ -34,6 +37,7 @@ export interface CampaignPortfolioDiagnostics {
   totalCampaigns: number;
   totalSpend: number;
   totalGmv: number;
+  totalOrders: number;
   blendedRoas: number;
   totalImpressions: number;
   totalClicks: number;
@@ -62,6 +66,7 @@ export function analyzeCampaignDiagnostics(
       totalCampaigns: 0,
       totalSpend: 0,
       totalGmv: 0,
+      totalOrders: 0,
       blendedRoas: 0,
       totalImpressions: 0,
       totalClicks: 0,
@@ -89,6 +94,7 @@ export function analyzeCampaignDiagnostics(
       dates: Set<string>;
       spend: number;
       gmv: number;
+      orders: number;
       impressions: number;
       clicks: number;
       ctrSum: number;
@@ -101,6 +107,7 @@ export function analyzeCampaignDiagnostics(
   const platformSet = new Set<string>();
   let totalSpend = 0;
   let totalGmv = 0;
+  let totalOrders = 0;
   let totalImpressions = 0;
   let totalClicks = 0;
 
@@ -121,6 +128,7 @@ export function analyzeCampaignDiagnostics(
         dates: new Set<string>(),
         spend: 0,
         gmv: 0,
+        orders: 0,
         impressions: 0,
         clicks: 0,
         ctrSum: 0,
@@ -131,10 +139,13 @@ export function analyzeCampaignDiagnostics(
       bucketMap.set(key, bucket);
     }
 
-    if (r.reportDate) bucket.dates.add(r.reportDate);
+    if (r.reportDate && (r.spend > 0 || r.gmv > 0 || r.orders > 0 || r.clicks > 0)) {
+      bucket.dates.add(r.reportDate);
+    }
     if (!bucket.objective && r.objective) bucket.objective = r.objective;
     bucket.spend += r.spend;
     bucket.gmv += r.gmv;
+    bucket.orders += r.orders ?? 0;
     bucket.impressions += r.impressions;
     bucket.clicks += r.clicks;
     if (r.ctr > 0) {
@@ -148,6 +159,7 @@ export function analyzeCampaignDiagnostics(
 
     totalSpend += r.spend;
     totalGmv += r.gmv;
+    totalOrders += r.orders ?? 0;
     totalImpressions += r.impressions;
     totalClicks += r.clicks;
   }
@@ -157,9 +169,17 @@ export function analyzeCampaignDiagnostics(
     totalImpressions > 0 ? (totalClicks / totalImpressions) * 100 : 0;
   const blendedCpc = totalClicks > 0 ? totalSpend / totalClicks : 0;
 
-  const campaigns: CampaignDiagnosticItem[] = Array.from(bucketMap.entries())
+  const activeEntries = Array.from(bucketMap.entries()).filter(
+    ([, b]) => b.spend > 0 || b.gmv > 0 || b.orders > 0
+  );
+
+  const isLargePortfolio = activeEntries.length >= 12;
+
+  const campaigns: CampaignDiagnosticItem[] = activeEntries
     .map(([key, b]) => {
       const roas = b.spend > 0 ? b.gmv / b.spend : 0;
+      const cpo = b.orders > 0 ? b.spend / b.orders : 0;
+      const aov = b.orders > 0 ? b.gmv / b.orders : 0;
       const ctr =
         b.impressions > 0
           ? (b.clicks / b.impressions) * 100
@@ -176,11 +196,13 @@ export function analyzeCampaignDiagnostics(
       const spendSharePct = totalSpend > 0 ? (b.spend / totalSpend) * 100 : 0;
       const gmvSharePct = totalGmv > 0 ? (b.gmv / totalGmv) * 100 : 0;
 
-      // Classify campaign tier
+      // Classify campaign tier (adapts share threshold for large 100+ campaign portfolios)
       const isSignificantSpend =
-        b.spend >= 300_000 || spendSharePct >= 5;
+        b.spend >= 300_000 || spendSharePct >= (isLargePortfolio ? 2 : 5);
       const lowRoasThreshold =
         blendedRoas > 0 ? Math.min(3.2, blendedRoas * 0.55) : 2.5;
+      const winnerShareFloor = isLargePortfolio ? 4 : 15;
+      const scalingShareCap = isLargePortfolio ? 8 : 20;
 
       let tier: CampaignTier = 'neutral';
       let tierLabel = 'Stabil / Pantau';
@@ -219,8 +241,9 @@ export function analyzeCampaignDiagnostics(
         }
       } else if (
         b.spend > 0 &&
+        b.gmv > 0 &&
         roas >= Math.max(5.0, blendedRoas * 1.15) &&
-        spendSharePct < 20
+        spendSharePct < scalingShareCap
       ) {
         tier = 'scaling';
         tierLabel = 'Potensi Scale-Up';
@@ -232,7 +255,7 @@ export function analyzeCampaignDiagnostics(
       } else if (
         b.gmv > 0 &&
         roas >= Math.max(4.0, blendedRoas * 0.92) &&
-        (gmvSharePct >= 15 || spendSharePct >= 15)
+        (gmvSharePct >= winnerShareFloor || spendSharePct >= winnerShareFloor)
       ) {
         tier = 'winning';
         tierLabel = 'Winning Campaign';
@@ -255,10 +278,13 @@ export function analyzeCampaignDiagnostics(
         campaignName: b.campaignName,
         platform: b.platform,
         objective: b.objective,
-        daysActive: b.dates.size,
+        daysActive: Math.max(1, b.dates.size),
         totalSpend: b.spend,
         totalGmv: b.gmv,
+        totalOrders: b.orders,
         roas,
+        cpo,
+        aov,
         totalImpressions: b.impressions,
         totalClicks: b.clicks,
         ctr,
@@ -294,6 +320,7 @@ export function analyzeCampaignDiagnostics(
     totalCampaigns: campaigns.length,
     totalSpend,
     totalGmv,
+    totalOrders,
     blendedRoas,
     totalImpressions,
     totalClicks,

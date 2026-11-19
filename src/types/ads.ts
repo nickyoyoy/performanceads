@@ -123,6 +123,7 @@ export interface CampaignDailyRecord {
   objective: string | null;
   spend: number;
   gmv: number;
+  orders: number;
   roas: number;
   impressions: number;
   clicks: number;
