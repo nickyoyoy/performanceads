@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { AdsDailyRecord } from '../types/ads';
 import { STATUS_CONFIG } from '../utils/statusConfig';
 import { formatDateWIB, formatPercent } from '../utils/formatters';
@@ -20,9 +20,24 @@ export const DataHealthSection: React.FC<DataHealthSectionProps> = ({
   records,
   onSelectRecord,
 }) => {
-  const totalSources = records.length;
-  const verifiedSources = records.filter((r) => r.status === 'verified').length;
-  const issueSources = records.filter(
+  const sortedRecords = useMemo(() => {
+    return [...records].sort((a, b) => {
+      const dateCmp = (b.reportDate || '').localeCompare(a.reportDate || '');
+      if (dateCmp !== 0) return dateCmp;
+
+      const pullA = a.pulledAt ? Date.parse(a.pulledAt) : 0;
+      const pullB = b.pulledAt ? Date.parse(b.pulledAt) : 0;
+      const safePullA = Number.isNaN(pullA) ? 0 : pullA;
+      const safePullB = Number.isNaN(pullB) ? 0 : pullB;
+      if (safePullB !== safePullA) return safePullB - safePullA;
+
+      return (a.channel || '').localeCompare(b.channel || '');
+    });
+  }, [records]);
+
+  const totalSources = sortedRecords.length;
+  const verifiedSources = sortedRecords.filter((r) => r.status === 'verified').length;
+  const issueSources = sortedRecords.filter(
     (r) =>
       r.status === 'authentication_required' ||
       r.status === 'unavailable' ||
@@ -30,7 +45,7 @@ export const DataHealthSection: React.FC<DataHealthSectionProps> = ({
   ).length;
   const coveragePercent = totalSources > 0 ? verifiedSources / totalSources : 0;
 
-  const verifiedRecords = records.filter(
+  const verifiedRecords = sortedRecords.filter(
     (r) => r.status === 'verified' && r.pulledAt
   );
   const lastSuccessfulPull =
@@ -107,7 +122,7 @@ export const DataHealthSection: React.FC<DataHealthSectionProps> = ({
       </div>
 
       <div className="divide-y divide-[#ECF2EB] border border-[#E2EBE0] rounded-xl overflow-hidden">
-        {records.map((record) => {
+        {sortedRecords.map((record) => {
           const statusMeta =
             STATUS_CONFIG[record.status] || STATUS_CONFIG.unknown;
           const isHealthy = record.status === 'verified';
