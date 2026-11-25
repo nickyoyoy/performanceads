@@ -129,7 +129,17 @@ export const DataHealthSection: React.FC<DataHealthSectionProps> = ({
 
           let shortIssue = 'Tidak ada kendala, penarikan API berjalan normal.';
           if (record.status === 'verified') {
-            shortIssue = 'Data API terverifikasi normal (Shopee Open API v2).';
+            if (record.metricSource) {
+              shortIssue = `Data API terverifikasi normal (${record.metricSource}).`;
+            } else if (record.channel.toLowerCase().includes('shopee')) {
+              shortIssue = 'Data API terverifikasi normal (Shopee Open API v2).';
+            } else if (record.channel.toLowerCase().includes('tiktok')) {
+              shortIssue = 'Data API terverifikasi normal (TikTok Shop Ads).';
+            } else if (record.channel.toLowerCase().includes('meta')) {
+              shortIssue = 'Data API terverifikasi normal (Meta Marketing API).';
+            } else {
+              shortIssue = `Data API terverifikasi normal (${record.channel}).`;
+            }
           } else if (record.channel.toLowerCase().includes('meta')) {
             shortIssue =
               'Sesi Ads Manager tidak tersedia (login wall Facebook / butuh relogin PIC Azhar).';
