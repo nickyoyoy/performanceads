@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { formatDateWIB } from '../utils/formatters';
+import { getMonthPresetRange } from '../utils/datePresets';
 
 interface DateRangePickerProps {
   startDate?: string;
@@ -225,16 +226,12 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
         setViewYear(y);
         setViewMonth(m - 1);
       }
-    } else if (preset === 'mtd') {
-      setTempStart('2026-11-01');
-      setTempEnd('2026-11-30');
-      setViewYear(2026);
-      setViewMonth(10);
-    } else if (preset === 'prev_month') {
-      setTempStart('2026-10-01');
-      setTempEnd('2026-10-31');
-      setViewYear(2026);
-      setViewMonth(9);
+    } else if (preset === 'mtd' || preset === 'prev_month') {
+      const range = getMonthPresetRange(preset);
+      setTempStart(range.startDate);
+      setTempEnd(range.endDate);
+      setViewYear(range.year);
+      setViewMonth(range.monthIndex);
     }
   };
 
@@ -309,8 +306,14 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
     if (datePreset === 'all') return `Semua (${availableDates.length} Hari)`;
     if (datePreset === '30d') return '30 Hari Terakhir';
     if (datePreset === '7d') return '7 Hari Terakhir';
-    if (datePreset === 'mtd') return 'Bulan Ini (November 2026)';
-    if (datePreset === 'prev_month') return 'Bulan Lalu (Oktober 2026)';
+    if (datePreset === 'mtd') {
+      const mtd = getMonthPresetRange('mtd');
+      return `Bulan Ini (${mtd.monthName} ${mtd.year})`;
+    }
+    if (datePreset === 'prev_month') {
+      const prev = getMonthPresetRange('prev_month');
+      return `Bulan Lalu (${prev.monthName} ${prev.year})`;
+    }
     return activeDateRangeText;
   }, [datePreset, startDate, endDate, availableDates, activeDateRangeText]);
 
@@ -382,7 +385,10 @@ export const DateRangePicker: React.FC<DateRangePickerProps> = ({
                 { id: '30d' as DatePreset, label: '30 Hari Terakhir' },
                 { id: '7d' as DatePreset, label: '7 Hari Terakhir' },
                 { id: 'mtd' as DatePreset, label: 'Bulan Ini (MTD)' },
-                { id: 'prev_month' as DatePreset, label: 'Bulan Lalu (Oktober)' },
+                {
+                  id: 'prev_month' as DatePreset,
+                  label: `Bulan Lalu (${getMonthPresetRange('prev_month').monthName})`,
+                },
                 {
                   id: 'all' as DatePreset,
                   label: `Semua (${availableDates.length} Hari)`,

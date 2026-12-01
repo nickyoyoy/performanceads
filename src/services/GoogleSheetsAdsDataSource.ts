@@ -2,6 +2,7 @@ import { AdsDailyRecord, AdsFilters } from '../types/ads';
 import { AdsDataSource, AdsFetchResult } from './AdsDataSource';
 import { parseAdsCsv } from './parser';
 import { FALLBACK_CSV_DATA } from './fixtureData';
+import { getMonthPresetRange } from '../utils/datePresets';
 
 export const GOOGLE_SHEET_CSV_URL =
   'https://docs.google.com/spreadsheets/d/1PXarMDXbHSFtvAy1Luv1ch_A-vEZ0XngCHJ4cO0rzWk/export?format=csv&gid=0';
@@ -148,14 +149,10 @@ export class GoogleSheetsAdsDataSource implements AdsDataSource {
           targetStartDate = slice7[0];
           targetEndDate = slice7[slice7.length - 1];
         }
-      } else if (filters.datePreset === 'mtd') {
-        // Current month (November 2026)
-        targetStartDate = '2026-11-01';
-        targetEndDate = '2026-11-30';
-      } else if (filters.datePreset === 'prev_month') {
-        // Previous month (October 2026)
-        targetStartDate = '2026-10-01';
-        targetEndDate = '2026-10-31';
+      } else if (filters.datePreset === 'mtd' || filters.datePreset === 'prev_month') {
+        const range = getMonthPresetRange(filters.datePreset);
+        targetStartDate = range.startDate;
+        targetEndDate = range.endDate;
       } else if (filters.datePreset === '2026-11-09') {
         targetStartDate = '2026-11-09';
         targetEndDate = '2026-11-09';

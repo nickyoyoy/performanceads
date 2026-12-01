@@ -10,6 +10,7 @@ import {
   parseAdsCsv,
 } from './parser';
 import { FALLBACK_CSV_DATA } from './fixtureData';
+import { getMonthPresetRange } from '../utils/datePresets';
 
 const DEFAULT_TABLE =
   import.meta.env.VITE_SUPABASE_TABLE || 'db_ads';
@@ -321,12 +322,10 @@ export class SupabaseAdsDataSource implements AdsDataSource {
           targetStartDate = slice7[0];
           targetEndDate = slice7[slice7.length - 1];
         }
-      } else if (filters.datePreset === 'mtd') {
-        targetStartDate = '2026-11-01';
-        targetEndDate = '2026-11-30';
-      } else if (filters.datePreset === 'prev_month') {
-        targetStartDate = '2026-10-01';
-        targetEndDate = '2026-10-31';
+      } else if (filters.datePreset === 'mtd' || filters.datePreset === 'prev_month') {
+        const range = getMonthPresetRange(filters.datePreset);
+        targetStartDate = range.startDate;
+        targetEndDate = range.endDate;
       } else if (filters.datePreset === '2026-11-09') {
         targetStartDate = '2026-11-09';
         targetEndDate = '2026-11-09';
